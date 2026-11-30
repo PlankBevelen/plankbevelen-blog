@@ -1,5 +1,5 @@
 <template>
-  <div class="three-column-layout">
+  <div class="three-column-layout" :class="{ 'content-first': contentFirst }">
     <div class="content">
       <!-- 左列 -->
       <div class="left">
@@ -80,6 +80,11 @@ const props = defineProps({
   loading: {
     type: Boolean,
     default: false
+  },
+  // 窄屏时正文在个人资料前面。列表页用这个，避免第一屏还是侧栏。
+  contentFirst: {
+    type: Boolean,
+    default: false
   }
 })
 
@@ -146,6 +151,18 @@ const { showSkeleton } = useMinSkeleton(toRef(props, 'loading'))
     .right {
       order: 3;
       position: static;
+    }
+  }
+
+  &.content-first .content {
+    .middle {
+      order: 1;
+    }
+    .left {
+      order: 2;
+    }
+    .right {
+      order: 3;
     }
   }
 }

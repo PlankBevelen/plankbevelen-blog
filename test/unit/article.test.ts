@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { isPinned, resolvePinFields, sortPinnedFirst } from '../../server/utils/article-pin'
 import { compileArticle, readingIsCurrent, RENDERER_VERSION } from '../../server/modules/article/reading'
+import { truncateHtml } from '../../server/utils/markdown'
 import { clampPage, clampPageSize, toArticleListItem } from '../../server/modules/article/payload'
 
 const now = new Date('2026-11-25T00:00:00.000Z')
@@ -88,7 +89,7 @@ describe('toArticleListItem', () => {
       tags: [],
       category: '',
       excerpt: '',
-      previewHtml: '',
+      html: '',
       cover: null,
       createTime: '',
       updateTime: '',
@@ -152,12 +153,32 @@ describe('compileArticle', () => {
     expect(compileArticle('短').excerpt).toBe('短')
   })
 
-  it('stores a rendered preview and keeps table markup out of the excerpt', () => {
+  it('renders the body to html and keeps table markup out of the excerpt', () => {
     const reading = compileArticle('| 服务 | 角色 |\n| --- | --- |\n| api | 网关 |\n\n**加粗**一段说明')
-    expect(reading.previewHtml).toContain('<table')
-    expect(reading.previewHtml).toContain('<strong>')
+    expect(reading.html).toContain('<table')
+    expect(reading.html).toContain('<strong>')
+    expect(reading).not.toHaveProperty('previewHtml')
     expect(reading.excerpt).not.toContain('|')
     expect(reading.excerpt).toContain('加粗')
+    expect(reading.rendererVersion).toBe(RENDERER_VERSION)
+  })
+
+  it('truncates stored html at 160 visible characters and closes tags', () => {
+    const html = compileArticle(`${'甲'.repeat(160)}乙尾`).html
+    const preview = truncateHtml(html)
+    expect(html).toContain('乙尾')
+    expect(preview).toContain('甲')
+    expect(preview).not.toContain('乙')
+    expect(preview).toContain('<p>')
+    expect(preview).toContain('</p>')
+  })
+
+  it('closes an inline tag when the list cut stops inside it', () => {
+    const html = compileArticle(`**${'甲'.repeat(200)}**`).html
+    const preview = truncateHtml(html)
+    expect(preview).toContain('<strong>')
+    expect(preview).toContain('</strong>')
+    expect(preview).not.toContain('甲'.repeat(161))
   })
 })
 

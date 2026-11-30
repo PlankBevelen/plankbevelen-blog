@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import arrowUpSvg from '~/assets/icons/arrow-up.svg?raw'
 import githubSvg from '~/assets/icons/github.svg?raw'
 import gmailSvg from '~/assets/icons/gmail.svg?raw'
 import juejinSvg from '~/assets/icons/juejin.svg?raw'
@@ -29,6 +30,7 @@ const iconfontIds = {
 } as const
 
 const brandIcons = {
+  'arrow-up': arrowUpSvg,
   github: githubSvg,
   gmail: gmailSvg,
   juejin: juejinSvg,

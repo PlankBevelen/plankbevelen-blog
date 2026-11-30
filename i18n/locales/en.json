@@ -89,6 +89,7 @@
       },
       "pinned": "Pinned",
       "read": "Read",
+      "empty": "No articles found",
       "search": {
         "placeholder": "Search articles",
         "btn": "Search"

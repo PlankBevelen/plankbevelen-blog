@@ -1,10 +1,9 @@
 import { renderMarkdown } from '../../utils/markdown'
 
 /** 渲染规则变更时加一。详情读到旧版本会按原文重算并写回。 */
-export const RENDERER_VERSION = 2
+export const RENDERER_VERSION = 4
 
 const EXCERPT_LENGTH = 160
-const PREVIEW_HTML_LENGTH = 1600
 
 export type ArticleTocItem = {
   level: number
@@ -13,7 +12,6 @@ export type ArticleTocItem = {
 
 export type ArticleReading = {
   html: string
-  previewHtml: string
   excerpt: string
   cover: string | null
   toc: ArticleTocItem[]
@@ -81,35 +79,11 @@ function tocOf(source: string): ArticleTocItem[] {
   }
   return items
 }
-
-/** 从已经渲好的正文里截一段完整块，给列表卡片用。不再单独跑一套渲染器。 */
-function previewHtmlOf(html: string): string {
-  if (html.length <= PREVIEW_HTML_LENGTH) return html
-  const slice = html.slice(0, PREVIEW_HTML_LENGTH)
-  const closers = ['</p>', '</pre>', '</ul>', '</ol>', '</blockquote>', '</h1>', '</h2>', '</h3>', '</h4>']
-  let end = -1
-  for (const tag of closers) {
-    const at = slice.lastIndexOf(tag)
-    if (at > end) end = at + tag.length
-  }
-  const tableAt = slice.lastIndexOf('<table')
-  if (tableAt >= 0 && tableAt > end) {
-    const close = html.indexOf('</table>', tableAt)
-    if (close !== -1 && close - tableAt < 4000) return html.slice(0, close + '</table>'.length)
-    return slice.slice(0, tableAt)
-  }
-  if (end > 0) return slice.slice(0, end)
-  const gt = slice.lastIndexOf('>')
-  return gt > 0 ? slice.slice(0, gt + 1) : ''
-}
-
-/** 由 Markdown 原文生成详情 HTML、列表预览、摘要、封面和目录。 */
+/** 由 Markdown 原文生成详情 HTML、摘要、封面和目录。列表需要短正文时再截这份 HTML。 */
 export function compileArticle(source: string): ArticleReading {
   const content = String(source || '')
-  const html = renderMarkdown(content)
   return {
-    html,
-    previewHtml: previewHtmlOf(html),
+    html: renderMarkdown(content),
     excerpt: excerptOf(content),
     cover: coverOf(content),
     toc: tocOf(content),

@@ -27,7 +27,6 @@ export default defineEventHandler(async (event) => {
     const content = normalizeUploadsInContent(String(article.content || ''))
     let reading: ArticleReading = {
       html: typeof article.html === 'string' ? article.html : '',
-      previewHtml: typeof article.previewHtml === 'string' ? article.previewHtml : '',
       excerpt: String(article.excerpt || ''),
       cover: article.cover ? String(article.cover) : null,
       toc: Array.isArray(article.toc) ? article.toc : [],
@@ -35,7 +34,10 @@ export default defineEventHandler(async (event) => {
     }
     if (!readingIsCurrent(article) || content !== String(article.content || '')) {
       reading = compileArticle(content)
-      await articles.updateOne({ id }, { $set: { content, ...reading } })
+      await articles.updateOne(
+        { id },
+        { $set: { content, ...reading }, $unset: { previewHtml: '' } }
+      )
     }
 
     const [prevDoc, nextDoc, category, admin] = await Promise.all([
@@ -62,7 +64,7 @@ export default defineEventHandler(async (event) => {
         tags: article.tags,
         category,
         excerpt: reading.excerpt,
-        previewHtml: reading.previewHtml,
+        html: reading.html,
         cover: reading.cover,
         createTime: article.createdAt,
         updateTime: article.updatedAt,

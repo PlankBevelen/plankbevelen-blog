@@ -20,9 +20,7 @@
       </template>
     </div>
     <div class="content">
-      <div v-if="article.previewHtml" class="md-wrapper">
-        <div class="markdown-body" v-html="article.previewHtml"></div>
-      </div>
+      <div v-if="article.html" class="markdown-body preview" v-html="article.html"></div>
       <p v-else-if="article.excerpt" class="excerpt">{{ article.excerpt }}</p>
       <div class="ops">
         <NuxtLink :to="localePath('/article/' + article.id)">
@@ -113,27 +111,6 @@ function warmArticle() {
     display: flex;
     flex-direction: column;
     gap: @space-base;
-
-    :deep(.markdown-body) {
-      font-size: @font-size-sm;
-    }
-  }
-}
-
-.md-wrapper {
-  position: relative;
-  overflow: hidden;
-  max-height: 260px;
-
-  &::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 60px;
-    background: linear-gradient(to bottom, transparent, var(--card-color));
-    pointer-events: none;
   }
 }
 

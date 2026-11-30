@@ -1,6 +1,6 @@
 <template>
   <div class="two-column-layout">
-    <div class="content" :class="[type]">
+    <div class="content" :class="[type, { 'sticky-left': stickyLeft }]">
       <!-- 左列 -->
       <div class="left">
         <div v-if="showSkeleton" class="col-skeleton" aria-hidden="true">
@@ -42,6 +42,11 @@ const props = defineProps({
   loading: {
     type: Boolean,
     default: false
+  },
+  // 左列整列粘住。左列内容比视口高时关掉它，改由列内的卡片自己粘住
+  stickyLeft: {
+    type: Boolean,
+    default: true
   }
 })
 
@@ -79,10 +84,19 @@ const { showSkeleton } = useMinSkeleton(toRef(props, 'loading'))
 }
 
 .content.rightbigger {
-  .left {
+  &.sticky-left .left {
     position: sticky;
     top: var(--layout-sticky-top);
     align-self: start;
+  }
+  // 左列比视口高时整列粘住没有意义：下半截会一直压在窗口外，只有翻到页尾才露出来。
+  // 这种场景让左列撑满整行，交给列里需要粘住的卡片自己粘。
+  &:not(.sticky-left) .left {
+    align-self: stretch;
+    // slot-wrapper 才是卡片的包含块，它也要撑满，粘住的卡片才能跟到右列结尾
+    > .slot-wrapper {
+      flex: 1;
+    }
   }
 }
 

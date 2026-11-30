@@ -46,6 +46,7 @@ function onJump(item: ArticleTocItem) {
 .toc-card {
   position: sticky;
   top: var(--layout-sticky-top);
+  // 限高到一屏，条目再多也由内容区自己滚，不会把卡片顶到窗口外
   max-height: calc(100vh - var(--layout-sticky-top) - 16px);
   display: flex;
   flex-direction: column;

@@ -105,7 +105,7 @@ export default defineEventHandler(async (event) => {
           tags,
           category,
           excerpt: reading.excerpt,
-          previewHtml: reading.previewHtml,
+          html: reading.html,
           cover: reading.cover,
           createTime: now,
           updateTime: now,

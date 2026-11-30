@@ -23,7 +23,6 @@ export type ArticleDoc = {
   categoryId: number
   content: string
   html?: string
-  previewHtml?: string
   excerpt?: string
   cover?: string | null
   toc?: { level: number; title: string }[]

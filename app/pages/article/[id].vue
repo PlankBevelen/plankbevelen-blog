@@ -1,7 +1,7 @@
 <template>
   <div class="article-detail">
     <div class="container">
-      <LayoutTwoColumn :loading="pending" type="rightbigger">
+      <LayoutTwoColumn :loading="pending" type="rightbigger" :sticky-left="false">
         <template #left>
           <WidgetBlogger
             :articleCount="stats?.articles || 0"

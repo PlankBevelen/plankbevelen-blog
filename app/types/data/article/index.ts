@@ -16,7 +16,6 @@ export interface Article {
   categoryId?: string
   content?: string
   html?: string
-  previewHtml?: string
   excerpt?: string
   cover?: string | null
   toc?: ArticleTocItem[]

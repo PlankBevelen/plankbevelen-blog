@@ -1,5 +1,9 @@
 declare module 'markdown-it' {
   interface Token {
+    type: string
+    nesting: number
+    content: string
+    children: Token[] | null
     attrGet(name: string): string | null
     attrSet(name: string, value: string): void
   }
@@ -7,6 +11,7 @@ declare module 'markdown-it' {
   interface Renderer {
     rules: Record<string, RenderRule | undefined>
     renderToken(tokens: Token[], idx: number, options: unknown): string
+    render(tokens: Token[], options: unknown, env: unknown): string
   }
 
   type RenderRule = (
@@ -19,7 +24,9 @@ declare module 'markdown-it' {
 
   interface MarkdownIt {
     render(src: string): string
+    parse(src: string, env: unknown): Token[]
     renderer: Renderer
+    options: unknown
   }
 
   interface MarkdownItOptions {

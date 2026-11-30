@@ -2,6 +2,7 @@ import { defineEventHandler, getQuery, setResponseStatus } from 'h3'
 import { pinnedRankStage, sortPinnedFirst } from '../../utils/article-pin'
 import { getDb, getCollections } from '../../utils/mongo'
 import { clampPage, clampPageSize, toArticleListItem } from '../../modules/article/payload'
+import { truncateHtml } from '../../utils/markdown'
 
 const notDeleted = { $or: [{ deletedAt: { $exists: false } }, { deletedAt: null }] }
 
@@ -60,7 +61,7 @@ export default defineEventHandler(async (event) => {
                 tags: 1,
                 category: { $ifNull: ['$category.name', ''] },
                 excerpt: 1,
-                previewHtml: 1,
+                html: 1,
                 cover: 1,
                 createTime: '$createdAt',
                 updateTime: '$updatedAt',
@@ -76,7 +77,10 @@ export default defineEventHandler(async (event) => {
     const aggRes = await articles.aggregate(pipeline).toArray()
     const res0: any = aggRes?.[0] || { data: [], total: [] }
     const total = Number(res0?.total?.[0]?.value || 0)
-    const data = (res0?.data || []).map((row) => toArticleListItem(row))
+    const data = (res0?.data || []).map((row) => toArticleListItem({
+      ...row,
+      html: truncateHtml(String(row.html || '')),
+    }))
 
     setResponseStatus(event, 200)
     return { status: 200, msg: '查询成功', data, total, page: pageNum, limit: pageSize }

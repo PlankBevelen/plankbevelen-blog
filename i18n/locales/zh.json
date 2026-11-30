@@ -89,6 +89,7 @@
       },
       "pinned": "置顶",
       "read": "阅读全文",
+      "empty": "没有找到文章",
       "search": {
         "placeholder": "搜索文章",
         "btn": "搜索"

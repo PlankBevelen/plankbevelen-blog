@@ -1,7 +1,7 @@
 <template>
   <div class="article">
     <div class="container">
-      <LayoutThreeColumn :loading="homePending">
+      <LayoutThreeColumn content-first>
         <template #left>
           <WidgetBlogger
             :articleCount="stats?.articles || 0"
@@ -32,7 +32,13 @@
               }}</el-button>
             </div>
           </BaseCard>
-          <ArticleList :q="currentQuery" />
+          <ArticleList
+            :articles="articles"
+            :total="total"
+            :page="listPage"
+            :pending="listPending"
+            @page-change="onPageChange"
+          />
         </template>
         <template #right>
           <WidgetCategory
@@ -49,9 +55,11 @@
 <script setup lang="ts">
 import { ref, computed, watch } from "vue";
 import { useRoute } from "vue-router";
-import { navigateTo } from "nuxt/app";
+import { navigateTo, useAsyncData } from "nuxt/app";
 import { usePageSeo } from "@/composables/useSeo";
 import { useSidebarData } from "@/composables/useSidebarData";
+import articleService from "@/services/article";
+import type { Article } from "@/types/data/article";
 
 const { t } = useI18n();
 const localePath = useLocalePath();
@@ -59,10 +67,16 @@ const route = useRoute();
 
 const keyword = ref(String(route.query.q || ""));
 
-const currentQuery = computed(() => {
-  const cat = String(route.query.category || "");
+const listQuery = computed(() => {
+  const cat = String(route.query.category || "").trim();
   if (cat) return cat;
-  return String(route.query.q || "");
+  return String(route.query.q || "").trim();
+});
+
+const listPage = computed(() => {
+  const n = Number(route.query.page || 1);
+  if (!Number.isFinite(n) || n < 1) return 1;
+  return Math.floor(n);
 });
 
 const breadcrumbSuffix = computed(() => {
@@ -73,7 +87,31 @@ const breadcrumbSuffix = computed(() => {
   return "";
 });
 
-const { data: homeData, pending: homePending } = await useSidebarData();
+// 不 await：服务端仍会等 onServerPrefetch，HTML 里带上侧栏；
+// 客户端换页时 setup 立刻结束，不再把上一页留在屏幕上。
+const { data: homeData } = useSidebarData();
+
+const { data: listData, pending: listPending } = useAsyncData(
+  () => `articles:${listPage.value}:${listQuery.value}`,
+  async () => {
+    try {
+      const res = await articleService.getArticles(
+        listPage.value,
+        10,
+        listQuery.value || undefined,
+      );
+      return {
+        data: (res.data || []) as Article[],
+        total: Number(res.total || 0),
+      };
+    } catch {
+      return { data: [] as Article[], total: 0 };
+    }
+  },
+);
+
+const articles = computed(() => listData.value?.data || []);
+const total = computed(() => Number(listData.value?.total || 0));
 
 const stats = computed(() => homeData.value?.stats || null);
 
@@ -89,6 +127,19 @@ const onSelectCategory = async (item: any) => {
     path: localePath("/article"),
     query: { category: item.name },
   });
+};
+
+const onPageChange = async (next: number) => {
+  const query = { ...route.query };
+  if (next > 1) query.page = String(next);
+  else delete query.page;
+  await navigateTo({
+    path: localePath("/article"),
+    query,
+  });
+  if (import.meta.client) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 };
 
 watch(

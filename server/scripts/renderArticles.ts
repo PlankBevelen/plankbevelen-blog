@@ -2,7 +2,7 @@ import { getDb, getCollections, closeDB } from '../utils/mongo'
 import { normalizeUploadsInContent } from '../utils/content'
 import { compileArticle } from '../modules/article/reading'
 
-/** 给已有文章补上 html、excerpt、cover、toc。只跑一次。 */
+/** 按当前渲染规则重写 html、excerpt、cover、toc，并去掉 previewHtml。 */
 async function main() {
   const db = getDb()
   const { articles } = getCollections(db)
@@ -13,7 +13,10 @@ async function main() {
   for await (const doc of cursor) {
     const content = normalizeUploadsInContent(String(doc.content || ''))
     const reading = compileArticle(content)
-    await articles.updateOne({ id: doc.id }, { $set: { content, ...reading } })
+    await articles.updateOne(
+      { id: doc.id },
+      { $set: { content, ...reading }, $unset: { previewHtml: '' } }
+    )
     count += 1
   }
   console.log(`rendered ${count} articles`)

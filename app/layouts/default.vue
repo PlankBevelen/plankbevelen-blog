@@ -5,7 +5,9 @@
   </main>
   <LayoutDefaultFooter />
   <ClientOnly>
-    <el-backtop :right="24" :bottom="24" :visibility-height="480" />
+    <el-backtop :right="24" :bottom="24" :visibility-height="480">
+      <BaseIcon name="arrow-up" />
+    </el-backtop>
   </ClientOnly>
 </template>
 

@@ -5,21 +5,21 @@ export type ArticleRef = {
   title: string
 }
 
-/** 列表和写接口的公开字段。不含原文和全文 HTML，只带卡片用的一小段预览。 */
+/** 列表和写接口的公开字段。列表里的 html 是正文截断后的结果。 */
 export type ArticleListItem = {
   id: string
   title: string
   tags: string[]
   category: string
   excerpt: string
-  previewHtml: string
+  html: string
   cover: string | null
   createTime: Date | string
   updateTime: Date | string
   pinned: boolean
 }
 
-/** 详情在列表字段上增加正文 HTML 和目录。原文、分类 id 只给已登录的后台。 */
+/** 详情使用完整 html，并带上目录。原文、分类 id 只给已登录的后台。 */
 export type ArticleDetail = ArticleListItem & {
   html: string
   toc: ArticleTocItem[]
@@ -48,7 +48,7 @@ export function toArticleListItem(row: {
   tags?: unknown
   category?: unknown
   excerpt?: unknown
-  previewHtml?: unknown
+  html?: unknown
   cover?: unknown
   createTime?: unknown
   updateTime?: unknown
@@ -60,7 +60,7 @@ export function toArticleListItem(row: {
     tags: Array.isArray(row.tags) ? row.tags.map((tag) => String(tag)) : [],
     category: String(row.category ?? ''),
     excerpt: String(row.excerpt ?? ''),
-    previewHtml: String(row.previewHtml ?? ''),
+    html: String(row.html ?? ''),
     cover: row.cover ? String(row.cover) : null,
     createTime: (row.createTime as Date | string) || '',
     updateTime: (row.updateTime as Date | string) || '',

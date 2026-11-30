@@ -53,7 +53,8 @@ export default defineEventHandler(async (event) => {
             updatedAt: now,
             pinned: pin.pinned,
             pinnedAt: pin.pinnedAt
-          }
+          },
+          $unset: { previewHtml: '' }
         },
         ctx.session ? { session: ctx.session } : undefined
       )
@@ -68,7 +69,7 @@ export default defineEventHandler(async (event) => {
           tags: nextTags,
           category,
           excerpt: reading.excerpt,
-          previewHtml: reading.previewHtml,
+          html: reading.html,
           cover: reading.cover,
           createTime: oldArticle.createdAt,
           updateTime: now,
