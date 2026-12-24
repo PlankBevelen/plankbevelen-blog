@@ -11,6 +11,11 @@ WORKDIR /app
 
 COPY . .
 
+ARG NUXT_PUBLIC_SITE_URL=https://plankbevelen.cn
+ARG NUXT_PUBLIC_SITE_ENV=production
+ENV NUXT_PUBLIC_SITE_URL=$NUXT_PUBLIC_SITE_URL
+ENV NUXT_PUBLIC_SITE_ENV=$NUXT_PUBLIC_SITE_ENV
+
 RUN pnpm install --frozen-lockfile --config.dangerouslyAllowAllBuilds=true
 RUN pnpm build
 

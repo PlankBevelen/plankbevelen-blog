@@ -155,7 +155,7 @@ import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { useSidebarData } from '@/composables/useSidebarData'
 import { usePublicSettings } from '@/composables/usePublicSettings'
-import { SITE_URL, SITE_IMAGE } from '@/composables/useSeo'
+import { useSiteUrl, useSiteImage } from '@/composables/useSeo'
 import friendLinkService from '@/services/friend-link'
 import type { FriendLink } from '@/types/data/friend-link'
 import { toApiError } from '@/utils/api-error'
@@ -163,6 +163,8 @@ import { toApiError } from '@/utils/api-error'
 const EMPTY_AVATAR = '/ico/empty.ico'
 
 const { t } = useI18n()
+const siteUrl = useSiteUrl()
+const siteImage = useSiteImage()
 
 const { data, pending } = await useAsyncData('friend-links', async () => {
   try {
@@ -185,9 +187,9 @@ const { data: selfData } = await useAsyncData('friend-link-self', async () => {
 })
 const selfInfo = computed(() => selfData.value || {
   name: t('site.name'),
-  url: SITE_URL,
+  url: siteUrl,
   description: t('site.description'),
-  avatar: SITE_IMAGE
+  avatar: siteImage
 })
 
 const noticeItems = computed(() => [

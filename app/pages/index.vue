@@ -58,10 +58,11 @@ import { useAsyncData } from 'nuxt/app'
 import homeService from '@/services/home'
 import type { SiteProject } from '@/types/data/site'
 import type { HomeDataResponse } from '@/types/response/home'
-import { SITE_URL, SITE_AUTHOR, usePageSeo } from '@/composables/useSeo'
+import { SITE_AUTHOR, usePageSeo, useSiteUrl } from '@/composables/useSeo'
 
 const localePath = useLocalePath()
 const { t } = useI18n()
+const siteUrl = useSiteUrl()
 
 const emptyHome: HomeDataResponse = {
   latestArticles: [],
@@ -107,16 +108,16 @@ const siteLdJson = computed(() =>
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: t('site.name'),
-    url: SITE_URL,
+    url: siteUrl,
     publisher: {
       '@type': 'Person',
       name: SITE_AUTHOR,
       alternateName: ['Plank', 'Bevelen'],
-      url: SITE_URL
+      url: siteUrl
     },
     potentialAction: {
       '@type': 'SearchAction',
-      target: `${SITE_URL}/article?q={search_term_string}`,
+      target: `${siteUrl}/article?q={search_term_string}`,
       'query-input': 'required name=search_term_string'
     }
   })

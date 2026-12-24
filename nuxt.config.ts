@@ -18,9 +18,9 @@ export default defineNuxtConfig({
     // 关闭自动语言探测，避免每个 HTML 响应都带 i18n_redirected，否则 Cloudflare 不会缓存文档
     detectBrowserLanguage: false,
   },
-  // seo优化
+  // seo优化（QA 用 NUXT_PUBLIC_SITE_URL / NUXT_PUBLIC_SITE_ENV 覆盖）
   site: {
-    url: 'https://plankbevelen.cn',
+    url: process.env.NUXT_PUBLIC_SITE_URL || 'https://plankbevelen.cn',
     name: 'plankbevelen 的个人博客',
     separator: '—',
     description: 'plankbevelen的个人博客',
@@ -34,11 +34,15 @@ export default defineNuxtConfig({
     xsl: false,
     credits: false,
   },
-  robots: {
-    allow: ['/'],
-    disallow: ['/admin/**'],
-    sitemap: 'https://plankbevelen.cn/sitemap.xml',
-  },
+  robots: process.env.NUXT_PUBLIC_SITE_ENV === 'qa'
+    ? {
+        disallow: ['/'],
+      }
+    : {
+        allow: ['/'],
+        disallow: ['/admin/**'],
+        sitemap: `${process.env.NUXT_PUBLIC_SITE_URL || 'https://plankbevelen.cn'}/sitemap.xml`,
+      },
   // 全局head配置
   app: {
     head: {
@@ -62,6 +66,8 @@ export default defineNuxtConfig({
   runtimeConfig: {  
     authSecret: process.env.NUXT_AUTH_SECRET || '',
     public: {
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://plankbevelen.cn',
+      siteEnv: process.env.NUXT_PUBLIC_SITE_ENV || 'production',
       baseUrl: process.env.NUXT_BASE_URL || '/',
       agentHealthUrl: process.env.NUXT_PUBLIC_AGENT_HEALTH_URL || 'http://127.0.0.1:6543/health',
       agentChatUrl: process.env.NUXT_PUBLIC_AGENT_CHAT_URL || 'http://127.0.0.1:6543/chat',
@@ -116,7 +122,7 @@ export default defineNuxtConfig({
         quality: 80
       },
     },
-    domains: ['plankbevelen.cn', 'localhost', '127.0.0.1'],
+    domains: ['plankbevelen.cn', 'test.plankbevelen.cn', 'localhost', '127.0.0.1'],
     screens: {
       xs: 320,
       sm: 640,

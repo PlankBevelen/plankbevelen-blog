@@ -74,8 +74,10 @@ pnpm dev
 | `NUXT_PUBLIC_AGENT_CHAT_URL` / `NUXT_PUBLIC_AGENT_HEALTH_URL` | 可选。本地助手服务，默认 `127.0.0.1:6543` |
 | `TRUST_PROXY` | 设为 `1` 时信任反向代理转发的客户端 IP |
 | `COOKIE_SECURE` | `1` 强制 Secure Cookie，`0` 关闭；生产环境默认开启 |
-| `UPLOAD_DIR` | 生产环境上传目录，默认 `/var/www/uploads` |
+| `UPLOAD_DIR` | 生产环境上传目录，默认 `/var/www/uploads`；QA 默认 `/var/www/uploads-qa` |
 | `UPLOAD_MAX_BYTES` | 单文件大小上限，默认 5MB |
+| `NUXT_PUBLIC_SITE_URL` | 站点根 URL。生产 `https://plankbevelen.cn`，QA `https://test.plankbevelen.cn` |
+| `NUXT_PUBLIC_SITE_ENV` | `production` 或 `qa`。`qa` 时 `robots.txt` 禁止收录 |
 
 ## 脚本
 
@@ -96,20 +98,56 @@ server/     API、鉴权、MongoDB
 i18n/       中英文文案
 public/     静态资源
 docs/       开发记录（docs/records）和首页截图
-docker/     生产镜像与 Compose
+docker/     生产 / QA 镜像与 Compose
 deploy/     发布脚本与 Nginx 站点配置
-.github/    推送到 main 后的生产部署
+.github/    main → 生产，qa → QA
 ```
 
 ## 部署
 
-生产环境是 Nuxt SSR，由 Docker 跑一个容器，只监听 `127.0.0.1:3000`。Nginx 和证书留在宿主机，反代到这个端口；上传文件仍在 `/var/www/uploads`。
+同机跑两套环境，互不影响：
 
-推送到 `main`，或在 GitHub Actions 里手动触发 **Deploy production**，会通过 SSH 在服务器上拉代码、构建镜像并替换容器。勾选 `rollback` 时改用上一版镜像。工作流需要这些仓库 Secrets：
+| | 生产 | QA |
+| --- | --- | --- |
+| 域名 | `plankbevelen.cn` | `test.plankbevelen.cn` |
+| 目录 | `/var/www/plankbevelen-blog` | `/var/www/plankbevelen-blog-qa` |
+| 分支 | `main` | `qa` |
+| 容器端口 | `127.0.0.1:3000` | `127.0.0.1:3001` |
+| 上传目录 | `/var/www/uploads` | `/var/www/uploads-qa` |
+| 镜像名 | `plankbevelen-blog` | `plankbevelen-blog-qa` |
+
+Nginx 和证书留在宿主机，反代到对应端口。
+
+推送到 `main` 触发 **Deploy production**；推送到 `qa` 触发 **Deploy QA**。也可在 Actions 里手动触发，勾选 `rollback` 回滚到上一版镜像。工作流共用这些仓库 Secrets：
 
 - `SSH_HOST`
 - `SSH_PORT`
 - `SSH_USER`
 - `SSH_KEY`
 
-服务器上单独放置 `.env`，不要提交到仓库。当前部署目录是 `/var/www/plankbevelen-blog`。Actions 使用的 SSH 用户需要能构建镜像、重载 Nginx。
+服务器上各自目录单独放 `.env`，不要提交到仓库。Actions 使用的 SSH 用户需要能构建镜像、重载 Nginx。
+
+### 首次上线 QA
+
+1. DNS 把 `test.plankbevelen.cn` 指到服务器。
+2. 克隆仓库到 `/var/www/plankbevelen-blog-qa`，检出 `qa` 分支。
+3. 在该目录写 `.env`，至少包含与生产隔离的库名和站点变量，例如：
+
+```bash
+NUXT_MONGO_URI=mongodb://127.0.0.1:27017
+NUXT_MONGO_DB=plankbevelen-blog-qa
+NUXT_PUBLIC_SITE_URL=https://test.plankbevelen.cn
+NUXT_PUBLIC_SITE_ENV=qa
+NUXT_AUTH_SECRET=另备一套密钥
+NUXT_ADMIN_ACCOUNT=admin
+NUXT_ADMIN_PASSWORD=$argon2id$...
+TRUST_PROXY=1
+```
+
+4. 先申请证书（配置里的证书路径与 Certbot 默认一致）：
+
+```bash
+certbot certonly --nginx -d test.plankbevelen.cn
+```
+
+5. 推送或手动跑 **Deploy QA**，或在服务器执行 `bash deploy/release-qa.sh`。
