@@ -1,24 +1,27 @@
 {
   "site": {
     "name": "plankbevelen",
-    "description": "Personal tech blog sharing coding experience and articles",
+    "description": "A personal space by plankbevelen. Notes, creations, and discoveries along the way.",
     "keywords": "plankbevelen, plank, bevelen, plankbevelen, Web development tutorials, programming blog, coding experiences, frontend development, backend development, software engineering, tech blog, personal blog"
   },
   "header": {
     "title": "plankbevelen",
     "nav": {
       "home": "Home",
-      "article": "Articles",
+      "article": "Notes",
       "about": "About",
-      "project": "Projects",
+      "project": "Creations",
       "friends": "Friends"
-    }
+    },
+    "navigation": "Main navigation",
+    "lightMode": "Switch to light mode",
+    "darkMode": "Switch to dark mode"
   },
   "footer": {
     "title": "plankbevelen",
-    "description": "Personal tech blog sharing coding experience and articles",
+    "description": "Stay curious. Bring ideas to life.",
     "copyright": "All Rights Reserved.",
-    "beian": "蜀ICP备2024114585号"  
+    "beian": "蜀ICP备2024114585号"
   },
   "theme": {
     "light": "Light",
@@ -59,7 +62,37 @@
     "featuredProjects": {
       "title": "Featured Projects",
       "empty": "No projects yet"
-    }
+    },
+    "intro": {
+      "title": "Stay curious.",
+      "subtitle": "Bring ideas to life.",
+      "description": "Writing, exploring, making.",
+      "detail": "A little space for things along the way.",
+      "explore": "Take a look",
+      "about": "A little about me"
+    },
+    "notes": {
+      "eyebrow": "WORDS & IDEAS",
+      "title": "Recent notes"
+    },
+    "creations": {
+      "eyebrow": "IDEAS INTO THINGS",
+      "title": "Things I make"
+    },
+    "more": {
+      "eyebrow": "ALONG THE WAY",
+      "title": "Room to keep growing.",
+      "description": "A few experiences, some good company, and whatever comes next.",
+      "timeline": "Timeline",
+      "contact": "Get in touch"
+    },
+    "assistant": {
+      "title": "Start a conversation",
+      "prompt": "Talk with the AI assistant"
+    },
+    "viewAll": "View all",
+    "loadError": "The notes could not be loaded just now.",
+    "retry": "Try again"
   },
   "recordLink": {
     "title": "Recommended Websites"
@@ -77,13 +110,13 @@
     "home": {
       "title": "plankbevelen",
       "meta": {
-        "description": "Personal tech blog by plankbevelen - Sharing coding tutorials, development experiences and tech insights",
-        "keywords": "plankbevelen, plank, bevelen, plankbevelen, web development tutorials, programming blog, coding experiences, frontend development, backend development, software engineering"
+        "description": "A personal space by plankbevelen. Notes, creations, and discoveries along the way.",
+        "keywords": "plankbevelen, plank, bevelen, personal space, notes, creations, journal"
       }
     },
     "article": {
-      "title": "Articles",
-      "meta": {        
+      "title": "Notes",
+      "meta": {
         "description": "Browse all tech articles and coding tutorials on plankbevelen's blog",
         "keywords": "plankbevelen, plank, bevelen, plankbevelen, programming articles, coding tutorials, web development guides, tech learning resources, plankbevelen articles"
       },
@@ -97,8 +130,8 @@
       "articleDetail": {
         "fallback": "Article Detail",
         "meta": {
-        "description": "Article Detail",
-        "keywords": "plankbevelen, plank, bevelen, plankbevelen"
+          "description": "Article Detail",
+          "keywords": "plankbevelen, plank, bevelen, plankbevelen"
         },
         "prev": "Previous Article",
         "next": "Next Article"
@@ -205,4 +238,3 @@
     "articles": "Read articles"
   }
 }
-

@@ -1,15 +1,10 @@
 <template>
   <footer class="footer">
-    <div class="footer-content container">      
-      <div class="site-info">
-        <p class="site-description">{{ $t('footer.description') }}</p>
-      </div>
+    <div class="container footer-content">
+      <div class="footer-top"><NuxtLink class="footer-name" :to="localePath('/')" @click="leaveError($event, '/')">plankbevelen.</NuxtLink><p>{{ $t('footer.description') }}</p></div>
       <div class="footer-bottom">
-        <p class="copy">© {{ year }} {{ $t('footer.copyright') }}</p>
-        <div class="footer-links">
-          <NuxtLink :to="localePath('/privacy')" class="privacy-link" @click="leaveError">{{ $t('pages.privacy.title') }}</NuxtLink>
-          <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer"> {{ $t('footer.beian') }} </a>
-        </div>
+        <p>© {{ year }} plankbevelen</p>
+        <div class="footer-links"><NuxtLink :to="localePath('/privacy')" @click="leaveError($event, '/privacy')">{{ $t('pages.privacy.title') }}</NuxtLink><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{{ $t('footer.beian') }}</a></div>
       </div>
     </div>
   </footer>
@@ -19,56 +14,25 @@
 const year = new Date().getFullYear()
 const localePath = useLocalePath()
 const nuxtError = useError()
-
-function leaveError(event: MouseEvent) {
+function leaveError(event: MouseEvent, path: string) {
   if (!nuxtError.value) return
   event.preventDefault()
-  clearError({ redirect: localePath('/privacy') })
+  clearError({ redirect: localePath(path) })
 }
 </script>
 
 <style lang="less" scoped>
-.footer {
-  padding: @space-3xl 0;
-  background-color: var(--header-color);
-  border-top: 1px solid var(--border-color);
-  .footer-content {
-    text-align: center;
-    height: 100%;
-    .site-info {
-       margin-bottom: @space-2xl;
-       p {
-        margin: 0;
-        font-size: @base-font-size;
-        font-weight: normal;
-        color: var(--mute-color);
-       }
-    }
-    .footer-bottom {      
-      p {
-        font-size: @font-size-sm;
-        font-weight: normal;
-        color: var(--mute-color);
-      }
-      a {
-        font-size: @font-size-sm;
-        font-weight: normal;
-        color: var(--mute-color);
-        text-decoration: none;
-        &:hover {
-          color: var(--primary-hover-color);
-        }
-      }
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      .footer-links {
-        display: flex;
-        gap: @space-3xl;
-        align-items: center;
-      }
-    }
-  }
+.footer { background: var(--surface-color); padding: 40px 0 28px; color: var(--mute-color); }
+.footer-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-bottom: 28px; }
+.footer-name { font-size: 16px; font-weight: 600; color: var(--text-color); text-decoration: none; letter-spacing: -.5px; }
+.footer-top p { font-size: 12px; }
+.footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 22px; border-top: 1px solid var(--border-color); font-size: 11px; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 20px; }
+.footer-links a { color: var(--mute-color); text-decoration: none; }
+.footer-links a:hover { color: var(--text-color); }
+@media (max-width: 768px) {
+  .footer { padding-top: 32px; }
+  .footer-top, .footer-bottom { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .footer-links { gap: 16px; }
 }
 </style>
