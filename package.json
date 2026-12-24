@@ -1,5 +1,7 @@
 {
   "name": "plankbevelen",
+  "version": "0.2.0-rc.1",
+  "packageManager": "pnpm@10.18.2",
   "type": "module",
   "private": true,
   "scripts": {
@@ -13,6 +15,7 @@
     "serve": "vite",
     "start": "node --max-old-space-size=768 .output/server/index.mjs",
     "test": "vitest run",
+    "version:check": "node scripts/check-version.mjs",
     "security:test": "vitest run",
     "articles:render": "npx tsx server/scripts/renderArticles.ts"
   },

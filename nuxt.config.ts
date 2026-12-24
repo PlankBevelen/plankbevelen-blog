@@ -1,4 +1,5 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import packageInfo from './package.json'
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-09-15',
@@ -66,6 +67,7 @@ export default defineNuxtConfig({
   runtimeConfig: {  
     authSecret: process.env.NUXT_AUTH_SECRET || '',
     public: {
+      appVersion: packageInfo.version,
       siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://plankbevelen.cn',
       siteEnv: process.env.NUXT_PUBLIC_SITE_ENV || 'production',
       baseUrl: process.env.NUXT_BASE_URL || '/',

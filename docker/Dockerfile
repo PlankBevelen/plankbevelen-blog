@@ -16,6 +16,8 @@ ARG NUXT_PUBLIC_SITE_ENV=production
 ENV NUXT_PUBLIC_SITE_URL=$NUXT_PUBLIC_SITE_URL
 ENV NUXT_PUBLIC_SITE_ENV=$NUXT_PUBLIC_SITE_ENV
 
+ARG RELEASE_CHANNEL=qa
+RUN node scripts/check-version.mjs --branch "$RELEASE_CHANNEL"
 RUN pnpm install --frozen-lockfile --config.dangerouslyAllowAllBuilds=true
 RUN pnpm build
 
@@ -28,6 +30,13 @@ RUN apt-get update \
 WORKDIR /app
 
 ENV NODE_ENV=production
+ARG APP_VERSION=unversioned
+ARG GIT_COMMIT=unknown
+LABEL org.opencontainers.image.version=$APP_VERSION
+LABEL org.opencontainers.image.revision=$GIT_COMMIT
+LABEL org.opencontainers.image.source="https://github.com/PlankBevelen/plankbevelen-blog"
+ENV APP_VERSION=$APP_VERSION
+ENV GIT_COMMIT=$GIT_COMMIT
 ENV HOST=127.0.0.1
 ENV PORT=3000
 

@@ -3,6 +3,8 @@ import { getDb } from '../utils/mongo'
 
 export default defineEventHandler(async (event) => {
   const startedAt = Date.now()
+  const version = useRuntimeConfig().public.appVersion
+  const revision = process.env.GIT_COMMIT || null
 
   try {
     await getDb().command({ ping: 1 })
@@ -11,6 +13,8 @@ export default defineEventHandler(async (event) => {
       status: 200,
       msg: 'ok',
       data: {
+        version,
+        revision,
         uptime: process.uptime(),
         mongo: 'ok',
         env: process.env.NODE_ENV || 'unknown',
@@ -24,6 +28,8 @@ export default defineEventHandler(async (event) => {
       status: 503,
       msg: 'unhealthy',
       data: {
+        version,
+        revision,
         uptime: process.uptime(),
         mongo: 'error',
         env: process.env.NODE_ENV || 'unknown',

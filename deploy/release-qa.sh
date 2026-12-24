@@ -7,14 +7,30 @@ COMPOSE=(docker compose -f "$ROOT/docker/docker-compose.qa.yml")
 cd "$ROOT"
 
 git fetch origin qa
-git checkout -B qa origin/qa
+TARGET=$(git rev-parse --verify "${1:-origin/qa}^{commit}")
+if ! git merge-base --is-ancestor "$TARGET" origin/qa; then
+  echo "拒绝部署不属于 qa 的提交" >&2
+  exit 1
+fi
+git checkout -B qa "$TARGET"
 
-SHA=$(git rev-parse --short HEAD)
+VERSION=$(sed -n 's/^[[:space:]]*"version":[[:space:]]*"\([^"]*\)".*/\1/p' package.json | head -n 1)
+if [ -z "$VERSION" ]; then
+  echo "package.json 缺少版本号" >&2
+  exit 1
+fi
+REVISION=$(git rev-parse HEAD)
+SHA=$(git rev-parse --short=12 HEAD)
+VERSION_TAG="v${VERSION}-${SHA}"
 
 docker build -f docker/Dockerfile \
+  --build-arg RELEASE_CHANNEL=qa \
   --build-arg NUXT_PUBLIC_SITE_URL=https://test.plankbevelen.cn \
   --build-arg NUXT_PUBLIC_SITE_ENV=qa \
-  -t "plankbevelen-blog-qa:${SHA}" .
+  --build-arg APP_VERSION="$VERSION" \
+  --build-arg GIT_COMMIT="$REVISION" \
+  -t "plankbevelen-blog-qa:${SHA}" \
+  -t "plankbevelen-blog-qa:${VERSION_TAG}" .
 
 install -d -o www-data -g www-data -m 755 /var/cache/nginx/plankbevelen-qa
 install -d -o www-data -g www-data -m 755 /var/www/uploads-qa
@@ -47,7 +63,7 @@ fi
 
 docker images plankbevelen-blog-qa --format '{{.Tag}}' | while read -r tag; do
   case "$tag" in
-    current|previous|"$SHA"|"<none>") ;;
+    current|previous|"$SHA"|v[0-9]*|"<none>") ;;
     *) docker rmi "plankbevelen-blog-qa:${tag}" || true ;;
   esac
 done

@@ -1,6 +1,8 @@
 # plankbevelen
 
-[plankbevelen](https://plankbevelen.cn) 的个人技术博客。前台用 Nuxt 做服务端渲染，后台管理文章、分类、友链和站点配置，数据存在 MongoDB。
+[plankbevelen](https://plankbevelen.cn) 的个人空间，记录想法、分享作品与生活中的探索。前台用 Nuxt 做服务端渲染，后台管理文章、分类、友链和站点配置，数据存在 MongoDB。
+
+当前候选版本：`v0.2.0-rc.1`。版本规则见 [版本与分支管理](docs/VERSIONING.md)，变更见 [更新记录](CHANGELOG.md)。
 
 [![首页](docs/images/home.png)](https://plankbevelen.cn)
 
@@ -23,7 +25,7 @@
 ## 环境要求
 
 - Node.js 20+
-- pnpm 9+
+- pnpm 10.18.2（由 `packageManager` 固定，可通过 `corepack enable` 启用）
 - 本机或远程可访问的 MongoDB
 
 ## 本地开发
@@ -89,6 +91,7 @@ pnpm dev
 | `pnpm preview` | 本地预览生产构建 |
 | `pnpm start` | 运行 `.output/server/index.mjs` |
 | `pnpm test` | 单元测试。不需要启动服务，也不连接数据库 |
+| `pnpm version:check` | 检查版本号、更新记录及 CI 中的标签一致性 |
 
 ## 目录
 
