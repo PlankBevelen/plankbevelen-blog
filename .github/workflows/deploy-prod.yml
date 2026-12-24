@@ -15,7 +15,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate:
+    if: inputs.rollback != true
+    uses: ./.github/workflows/ci.yml
   deploy:
+    needs: [validate]
+    if: ${{ always() && !cancelled() && (needs.validate.result == 'success' || inputs.rollback == true) }}
     runs-on: ubuntu-latest
     steps:
       - name: Deploy over SSH
@@ -34,5 +39,5 @@ jobs:
             if [ "${{ inputs.rollback }}" = "true" ]; then
               bash deploy/rollback.sh
             else
-              bash deploy/release.sh
+              bash deploy/release.sh '${{ github.sha }}'
             fi

@@ -1,0 +1,33 @@
+name: plankbevelen-blog-qa
+
+services:
+  web:
+    container_name: plankbevelen-blog-qa
+    image: plankbevelen-blog-qa:${IMAGE_TAG:-current}
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    env_file: ../.env
+    environment:
+      HOST: 127.0.0.1
+      PORT: 3001
+      NODE_ENV: production
+      UPLOAD_DIR: /var/www/uploads-qa
+      NUXT_PUBLIC_SITE_URL: https://test.plankbevelen.cn
+      NUXT_PUBLIC_SITE_ENV: qa
+    network_mode: host
+    volumes:
+      - /var/www/uploads-qa:/var/www/uploads-qa
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3001').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 20s

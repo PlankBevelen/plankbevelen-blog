@@ -1,0 +1,43 @@
+name: Deploy QA
+
+on:
+  push:
+    branches: [qa]
+  workflow_dispatch:
+    inputs:
+      rollback:
+        description: 回滚到上一版 QA 镜像
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy-qa
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: inputs.rollback != true
+    uses: ./.github/workflows/ci.yml
+  deploy:
+    needs: [validate]
+    if: ${{ always() && !cancelled() && (needs.validate.result == 'success' || inputs.rollback == true) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy QA over SSH
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          command_timeout: 30m
+          script: |
+            set -euo pipefail
+            cd /var/www/plankbevelen-blog-qa
+            git fetch origin qa
+            git checkout -B qa origin/qa
+            if [ "${{ inputs.rollback }}" = "true" ]; then
+              bash deploy/rollback-qa.sh
+            else
+              bash deploy/release-qa.sh '${{ github.sha }}'
+            fi

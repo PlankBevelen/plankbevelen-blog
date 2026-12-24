@@ -1,0 +1,36 @@
+name: Validate
+
+on:
+  workflow_call:
+  pull_request:
+    branches: [main, qa]
+  push:
+    branches: ['feat/**', 'fix/**', 'chore/**', 'release/**']
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Enable the pinned package manager
+        run: corepack enable
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Check version, release notes and tag
+        run: pnpm version:check
+      - name: Unit tests
+        run: pnpm test
+      - name: Production build
+        if: github.ref_type != 'tag'
+        run: pnpm build
+        env:
+          NUXT_PUBLIC_SITE_ENV: qa
+          NUXT_PUBLIC_SITE_URL: https://test.plankbevelen.cn

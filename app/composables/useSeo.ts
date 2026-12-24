@@ -8,13 +8,20 @@
  * - useSeo.ts       → 抽离公共逻辑，避免重复代码
  */
 
-export const SITE_URL = 'https://plankbevelen.cn'
-export const SITE_IMAGE = `${SITE_URL}/img/logo.webp`
 export const SITE_AUTHOR = 'plankbevelen'
 export const SITE_NAME = 'plankbevelen 的个人博客'
 export const SITE_DESCRIPTION =
   'plankbevelen 的个人博客，记录前端、创作和个人项目的持续实践。'
 export const SITE_LOCALE = 'zh'
+
+/** 站点根 URL，生产 / QA 由 NUXT_PUBLIC_SITE_URL 覆盖 */
+export function useSiteUrl(): string {
+  return String(useRuntimeConfig().public.siteUrl || 'https://plankbevelen.cn')
+}
+
+export function useSiteImage(): string {
+  return `${useSiteUrl()}/img/logo.webp`
+}
 
 /**
  * 普通页面 SEO —— 用于 about / article列表 / project 等静态页面
@@ -37,9 +44,9 @@ export function usePageSeo(options: {
 /**
  * 文章详情页 SEO —— 动态数据，支持响应式
  */
-function absoluteCover(cover: string | null | undefined): string {
-  if (!cover) return SITE_IMAGE
-  return cover.startsWith('/') ? `${SITE_URL}${cover}` : cover
+function absoluteCover(siteUrl: string, siteImage: string, cover: string | null | undefined): string {
+  if (!cover) return siteImage
+  return cover.startsWith('/') ? `${siteUrl}${cover}` : cover
 }
 
 export function useArticleSeo(options: {
@@ -52,16 +59,18 @@ export function useArticleSeo(options: {
   updateTime: Ref<string | undefined>
 }) {
   const { t } = useI18n()
+  const siteUrl = useSiteUrl()
+  const siteImage = useSiteImage()
   const { id, title, excerpt, cover, tags, createTime, updateTime } = options
 
-  const articleUrl = computed(() => `${SITE_URL}/article/${id.value}`)
+  const articleUrl = computed(() => `${siteUrl}/article/${id.value}`)
   const description = computed(() =>
     excerpt.value || t('pages.article.articleDetail.meta.description')
   )
   const keywords = computed(() =>
     [...(tags.value || []), SITE_AUTHOR, 'plank', 'bevelen'].join(',')
   )
-  const articleImage = computed(() => absoluteCover(cover.value))
+  const articleImage = computed(() => absoluteCover(siteUrl, siteImage, cover.value))
 
   useSeoMeta({
     title: () => title.value || t('pages.article.articleDetail.fallback'),
@@ -98,12 +107,12 @@ export function useArticleSeo(options: {
           publisher: {
             '@type': 'Person',
             name: SITE_AUTHOR,
-            url: SITE_URL,
+            url: siteUrl,
           },
           author: [{
             '@type': 'Person',
             name: SITE_AUTHOR,
-            url: SITE_URL,
+            url: siteUrl,
           }],
         }),
       },

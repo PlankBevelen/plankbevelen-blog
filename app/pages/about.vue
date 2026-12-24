@@ -27,9 +27,11 @@ import { useSidebarData } from '@/composables/useSidebarData'
 import { useGrowthTimeline } from '@/composables/useGrowthTimeline'
 import { useSiteContent } from '@/composables/useSiteContent'
 import { resolveLocalizedText } from '@/utils/localized-text'
-import { SITE_URL, SITE_AUTHOR, SITE_IMAGE } from '@/composables/useSeo'
+import { SITE_AUTHOR, useSiteUrl, useSiteImage } from '@/composables/useSeo'
 
 const { t, locale } = useI18n()
+const siteUrl = useSiteUrl()
+const siteImage = useSiteImage()
 
 const { data, pending } = await useSidebarData()
 const stats = computed(() => data.value?.stats || null)
@@ -58,8 +60,8 @@ useHead(() => ({
         mainEntity: {
           '@type': 'Person',
           name: SITE_AUTHOR,
-          url: SITE_URL,
-          image: SITE_IMAGE,
+          url: siteUrl,
+          image: siteImage,
           description: t('pages.about.meta.description'),
         },
       }),

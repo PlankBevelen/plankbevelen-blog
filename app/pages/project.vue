@@ -66,9 +66,10 @@
 import { computed } from 'vue'
 import { useSidebarData } from '@/composables/useSidebarData'
 import { useSiteContent } from '@/composables/useSiteContent'
-import { SITE_URL } from '@/composables/useSeo'
+import { useSiteUrl } from '@/composables/useSeo'
 
 const { locale } = useI18n()
+const siteUrl = useSiteUrl()
 const { data, pending } = await useSidebarData()
 const stats = computed(() => data.value?.stats || null)
 const { data: contentData, pending: contentPending } = await useSiteContent()
@@ -102,7 +103,7 @@ useHead(() => ({
           position: index + 1,
           name: project.title,
           description: project.summary,
-          url: `${SITE_URL}/project`,
+          url: `${siteUrl}/project`,
         })),
       }),
     },

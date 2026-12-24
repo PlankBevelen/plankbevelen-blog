@@ -1,7 +1,6 @@
 import { defineEventHandler, setResponseStatus } from 'h3'
 import { getDb, getCollections } from '../../../utils/mongo'
 
-const SITE_URL = 'https://plankbevelen.cn'
 const SITE_AUTHOR = 'plankbevelen'
 const SITE_NAME = 'plankbevelen 的个人博客'
 const SITE_DESCRIPTION =
@@ -10,6 +9,7 @@ const SITE_LOCALE = 'zh'
 
 export default defineEventHandler(async (event) => {
   try {
+    const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://plankbevelen.cn'
     const db = getDb()
     const { articles, categories, tags } = getCollections(db)
     const notDeleted: any = { $or: [{ deletedAt: { $exists: false } }, { deletedAt: null }] }
@@ -31,7 +31,7 @@ export default defineEventHandler(async (event) => {
       msg: 'success',
       data: {
         siteName: SITE_NAME,
-        siteUrl: SITE_URL,
+        siteUrl,
         siteAuthor: SITE_AUTHOR,
         siteDescription: SITE_DESCRIPTION,
         defaultLocale: SITE_LOCALE,
@@ -42,8 +42,8 @@ export default defineEventHandler(async (event) => {
           latestUpdatedAt: latestArticle?.updatedAt || null
         },
         seo: {
-          sitemap: `${SITE_URL}/sitemap.xml`,
-          robots: `${SITE_URL}/robots.txt`,
+          sitemap: `${siteUrl}/sitemap.xml`,
+          robots: `${siteUrl}/robots.txt`,
           canonicalEnabled: true,
           adminBlocked: true
         },

@@ -23,9 +23,10 @@
 import { computed } from 'vue'
 import { useSidebarData } from '@/composables/useSidebarData'
 import { useGrowthTimeline } from '@/composables/useGrowthTimeline'
-import { SITE_URL } from '@/composables/useSeo'
+import { useSiteUrl } from '@/composables/useSeo'
 
 const { locale } = useI18n()
+const siteUrl = useSiteUrl()
 const { data, pending } = await useSidebarData()
 const stats = computed(() => data.value?.stats || null)
 const { growthTimeline } = useGrowthTimeline()
@@ -52,7 +53,7 @@ useHead(() => ({
           position: index + 1,
           name: item.title,
           description: item.desc,
-          url: `${SITE_URL}/timeline`,
+          url: `${siteUrl}/timeline`,
         })),
       }),
     },

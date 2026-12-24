@@ -11,21 +11,25 @@ export type FriendLinkSelf = {
 
 const SELF_ID = 'friend-link-self'
 
-const DEFAULTS: FriendLinkSelf = {
-  name: 'plankbevelen',
-  url: 'https://plankbevelen.cn',
-  description: '个人技术博客，分享前端开发、工程实践与学习记录。',
-  avatar: 'https://plankbevelen.cn/img/logo.webp'
+function defaultSelf(): FriendLinkSelf {
+  const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://plankbevelen.cn'
+  return {
+    name: 'plankbevelen',
+    url: siteUrl,
+    description: '个人技术博客，分享前端开发、工程实践与学习记录。',
+    avatar: `${siteUrl}/img/logo.webp`
+  }
 }
 
 /** 读取本站友链信息；不存在时返回默认值（不落库） */
 export async function getFriendLinkSelf(db: Db): Promise<FriendLinkSelf> {
+  const defaults = defaultSelf()
   const { siteConfigs } = getCollections(db)
   const doc = await siteConfigs.findOne({ _id: SELF_ID })
   if (doc?.data) {
-    return { ...DEFAULTS, ...(doc.data as Partial<FriendLinkSelf>) }
+    return { ...defaults, ...(doc.data as Partial<FriendLinkSelf>) }
   }
-  return { ...DEFAULTS }
+  return { ...defaults }
 }
 
 /** 校验并保存本站友链信息 */

@@ -1,0 +1,130 @@
+// Keep the public visual system independent of the admin interface.
+html:has(.public-site) {
+  font-size: 24px;
+  color-scheme: light;
+  scroll-behavior: smooth;
+}
+html[theme="dark"]:has(.public-site) { color-scheme: dark; }
+
+.public-site {
+  --primary-color: #0066cc;
+  --primary-hover-color: #004d99;
+  --primary-color-06: rgba(0, 102, 204, .6);
+  --primary-color-03: rgba(0, 102, 204, .15);
+  --text-color: #1d1d1f;
+  --secondary-color: #626267;
+  --mute-color: #75757b;
+  --tertiary-color: #75757b;
+  --bg-color: #ffffff;
+  --header-color: #ffffff;
+  --card-color: #ffffff;
+  --surface-color: #f5f5f7;
+  --border-color: #e8e8ec;
+  --active-color: #1d1d1f;
+  --mute-bg-color: #f5f5f7;
+  --shallow-hover-bg-color: #f5f5f7;
+  --deep-hover-bg-color: #ededf0;
+  --shallow-active-bg-color: #f0f0f3;
+  --deep-active-bg-color: #e8e8ec;
+  --el-color-primary: #1d1d1f;
+  --el-color-primary-dark-2: #424245;
+  --el-color-primary-light-3: #626267;
+  --el-color-primary-light-5: #a0a0a5;
+  --el-color-primary-light-7: #d2d2d7;
+  --el-color-primary-light-8: #e8e8ec;
+  --el-color-primary-light-9: #f5f5f7;
+  --el-bg-color: #fff;
+  --el-bg-color-overlay: #fff;
+  --el-bg-color-page: #fff;
+  --el-fill-color-blank: #fff;
+  --el-text-color-primary: #1d1d1f;
+  --el-text-color-regular: #626267;
+  --el-text-color-secondary: #75757b;
+  --el-border-color: #e8e8ec;
+
+  min-height: 100vh;
+  background: var(--bg-color);
+  color: var(--text-color);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+
+  .container { width: 100%; max-width: 1080px; margin-inline: auto; padding-inline: 40px; }
+  a, button, summary { -webkit-tap-highlight-color: transparent; }
+  :is(a, button, summary, input, textarea):focus-visible { outline: 2px solid var(--primary-color); outline-offset: 5px; }
+  ::selection { background: var(--text-color); color: var(--bg-color); }
+
+  .card { border-color: var(--border-color); border-radius: 16px; box-shadow: none; transition: border-color .2s, background-color .2s; }
+  .card:not(.flat):hover { transform: none; box-shadow: none; }
+  .card.animation::before, .card.animation::after { display: none; }
+  .card .card-header { font-size: 13px; font-weight: 500; border-bottom: 0; padding-bottom: 0; }
+  .card .card-content { padding: 24px; }
+  .article-desc .title { font-size: 24px; color: var(--text-color); font-weight: 600; }
+  .article-desc .title:hover { color: var(--primary-color); }
+  .article-desc .pin-mark { border: 0; background: var(--surface-color); color: var(--secondary-color); padding: 2px 8px; }
+  .blogger .card-content > div:first-child { width: 88px; height: 88px; border-radius: 50%; margin-top: 12px; margin-bottom: 24px; }
+  .blogger-stats { padding-top: 20px; margin-top: 12px; border-top: 1px solid var(--border-color); font-size: 11px; }
+  .blogger .card-content > div:not(:first-child) { line-height: 1.65; }
+  .article-detail .markdown-body { font-size: 16px; line-height: 1.95; }
+  .article-detail .markdown-body h2 { margin-top: 40px; }
+  .article-detail .title { text-align: left; font-size: 32px; line-height: 1.4; letter-spacing: -.6px; }
+  .article-detail .meta { text-align: left; font-size: 11px; }
+  .article-detail .detailCard { border: 0; }
+  .markdown-body :not(pre) > code { color: var(--text-color); background: var(--surface-color); }
+  .agent-card { background: var(--surface-color); border: 0; }
+  .agent-card .agent-side { background: var(--bg-color); border-color: var(--border-color); }
+  .agent-card .messages { background: var(--bg-color); background-image: none; }
+  .agent-card .send-btn { background: var(--text-color); color: var(--bg-color); }
+  .agent-card .message-item.user .bubble { background: var(--text-color); color: var(--bg-color); }
+  .el-backtop { box-shadow: none; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--secondary-color); }
+}
+
+html[theme="dark"] .public-site {
+  --primary-color: #8eb9ef;
+  --primary-hover-color: #b4d0f2;
+  --primary-color-06: rgba(142, 185, 239, .6);
+  --primary-color-03: rgba(142, 185, 239, .15);
+  --text-color: #f5f5f7;
+  --secondary-color: #b0b0b7;
+  --mute-color: #97979f;
+  --tertiary-color: #97979f;
+  --bg-color: #161617;
+  --header-color: #161617;
+  --card-color: #161617;
+  --surface-color: #232325;
+  --border-color: #333336;
+  --active-color: #f5f5f7;
+  --mute-bg-color: #232325;
+  --shallow-hover-bg-color: #232325;
+  --deep-hover-bg-color: #2d2d30;
+  --shallow-active-bg-color: #2d2d30;
+  --deep-active-bg-color: #333336;
+  --el-color-primary: #f5f5f7;
+  --el-color-primary-dark-2: #d2d2d7;
+  --el-color-primary-light-3: #b0b0b7;
+  --el-color-primary-light-5: #75757b;
+  --el-color-primary-light-7: #424245;
+  --el-color-primary-light-8: #333336;
+  --el-color-primary-light-9: #232325;
+  --el-bg-color: #161617;
+  --el-bg-color-overlay: #232325;
+  --el-bg-color-page: #161617;
+  --el-fill-color-blank: #161617;
+  --el-text-color-primary: #f5f5f7;
+  --el-text-color-regular: #b0b0b7;
+  --el-text-color-secondary: #97979f;
+  --el-border-color: #333336;
+}
+
+@media (max-width: 768px) {
+  .public-site .container { padding-inline: 24px; }
+  .public-site .card .card-content { padding: 20px; }
+  .public-site .article-detail .detailCard .card-content { padding-inline: 0; }
+  .public-site .article-detail .title { font-size: 27px; }
+  .public-site .navBar .card-content { align-items: stretch; flex-direction: column; gap: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.public-site) { scroll-behavior: auto; }
+  .public-site *, .public-site *::before, .public-site *::after { animation: none !important; transition: none !important; }
+}

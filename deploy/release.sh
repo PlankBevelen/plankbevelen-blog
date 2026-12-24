@@ -7,11 +7,28 @@ COMPOSE=(docker compose -f "$ROOT/docker/docker-compose.yml")
 cd "$ROOT"
 
 git fetch origin main
-git checkout -B main origin/main
+TARGET=$(git rev-parse --verify "${1:-origin/main}^{commit}")
+if ! git merge-base --is-ancestor "$TARGET" origin/main; then
+  echo "拒绝部署不属于 main 的提交" >&2
+  exit 1
+fi
+git checkout -B main "$TARGET"
 
-SHA=$(git rev-parse --short HEAD)
+VERSION=$(sed -n 's/^[[:space:]]*"version":[[:space:]]*"\([^"]*\)".*/\1/p' package.json | head -n 1)
+if [ -z "$VERSION" ]; then
+  echo "package.json 缺少版本号" >&2
+  exit 1
+fi
+REVISION=$(git rev-parse HEAD)
+SHA=$(git rev-parse --short=12 HEAD)
+VERSION_TAG="v${VERSION}-${SHA}"
 
-docker build -f docker/Dockerfile -t "plankbevelen-blog:${SHA}" .
+docker build -f docker/Dockerfile \
+  --build-arg RELEASE_CHANNEL=main \
+  --build-arg APP_VERSION="$VERSION" \
+  --build-arg GIT_COMMIT="$REVISION" \
+  -t "plankbevelen-blog:${SHA}" \
+  -t "plankbevelen-blog:${VERSION_TAG}" .
 
 install -d -o www-data -g www-data -m 755 /var/cache/nginx/plankbevelen
 install -m 644 deploy/nginx/plankbevelen-http.conf /etc/nginx/conf.d/plankbevelen-http.conf
@@ -42,7 +59,7 @@ fi
 
 docker images plankbevelen-blog --format '{{.Tag}}' | while read -r tag; do
   case "$tag" in
-    current|previous|"$SHA"|"<none>") ;;
+    current|previous|"$SHA"|v[0-9]*|"<none>") ;;
     *) docker rmi "plankbevelen-blog:${tag}" || true ;;
   esac
 done

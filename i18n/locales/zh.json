@@ -1,22 +1,25 @@
 {
   "site": {
     "name": "plankbevelen",
-    "description": "plankbevelen 个人技术博客，分享前端开发、工程实践与学习记录",
+    "description": "plankbevelen 的个人空间，记录想法、分享作品与生活中的探索。",
     "keywords": "plankbevelen, plank, bevelen, 前端开发, 编程博客, 技术文章, 个人博客"
   },
   "header": {
     "title": "plankbevelen",
     "nav": {
       "home": "首页",
-      "article": "文章",
+      "article": "记录",
       "about": "关于",
-      "project": "项目",
+      "project": "作品",
       "friends": "友链"
-    }
+    },
+    "navigation": "主导航",
+    "lightMode": "切换浅色",
+    "darkMode": "切换深色"
   },
   "footer": {
     "title": "plankbevelen",
-    "description": "个人技术博客，分享编码经验与实践总结",
+    "description": "保持好奇，让想法发生。",
     "copyright": "保留所有权利",
     "beian": "蜀ICP备2024114585号"
   },
@@ -67,7 +70,37 @@
     "featuredProjects": {
       "title": "精选项目",
       "empty": "暂无项目"
-    }
+    },
+    "intro": {
+      "title": "保持好奇。",
+      "subtitle": "让想法发生。",
+      "description": "写作、探索、创造。",
+      "detail": "在这里，留下一些自己的痕迹。",
+      "explore": "随便看看",
+      "about": "认识一下"
+    },
+    "notes": {
+      "eyebrow": "文字与想法",
+      "title": "最近记录"
+    },
+    "creations": {
+      "eyebrow": "从想法到作品",
+      "title": "做些东西"
+    },
+    "more": {
+      "eyebrow": "不止于此",
+      "title": "慢慢探索，持续生长。",
+      "description": "一些经历，一些朋友，还有下一次新的尝试。",
+      "timeline": "时间线",
+      "contact": "联系我"
+    },
+    "assistant": {
+      "title": "聊点什么",
+      "prompt": "和 AI 助手聊聊"
+    },
+    "viewAll": "查看全部",
+    "loadError": "记录暂时没有加载出来。",
+    "retry": "重新加载"
   },
   "toc": {
     "title": "目录",
@@ -77,12 +110,12 @@
     "home": {
       "title": "plankbevelen",
       "meta": {
-        "description": "plankbevelen 个人技术博客，分享编码教程、开发经验与技术思考",
-        "keywords": "plankbevelen, plank, bevelen, 前端, 后端, 工程化, 技术博客"
+        "description": "plankbevelen 的个人空间，记录想法、分享作品与生活中的探索。",
+        "keywords": "plankbevelen, plank, bevelen, 个人空间, 写作, 作品, 生活记录"
       }
     },
     "article": {
-      "title": "文章",
+      "title": "记录",
       "meta": {
         "description": "浏览 plankbevelen 的全部技术文章与编码教程",
         "keywords": "技术文章, 编程教程, web 开发, 前端开发, 后端开发"
