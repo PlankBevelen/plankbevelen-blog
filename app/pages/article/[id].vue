@@ -33,7 +33,7 @@
             <div class="prev-next">
               <div class="item prev" v-if="article?.prev">
                 <NuxtLink
-                  :to="{ path: '/article/' + article.prev.id }"
+                  :to="localePath('/article/' + article.prev.id)"
                   class="link"
                   >{{ $t("pages.article.articleDetail.prev") }}：{{
                     article.prev.title
@@ -42,7 +42,7 @@
               </div>
               <div class="item next" v-if="article?.next">
                 <NuxtLink
-                  :to="{ path: '/article/' + article.next.id }"
+                  :to="localePath('/article/' + article.next.id)"
                   class="link"
                   >{{ $t("pages.article.articleDetail.next") }}：{{
                     article.next.title
@@ -60,34 +60,49 @@
 <script setup lang="ts">
 import { computed, watch } from "vue";
 import { useRoute } from "vue-router";
-import { useAsyncData, navigateTo, createError } from "nuxt/app";
+import { useAsyncData, navigateTo, createError, showError } from "nuxt/app";
 import { formatDateTime } from "@/utils/format";
 import { articleDataKey, prefetchArticle, readArticleCache } from "@/utils/article-payload";
 import { useArticleSeo } from "@/composables/useSeo";
 import { useSidebarData } from "@/composables/useSidebarData";
+import { toApiError } from "@/utils/api-error";
 
 const { t } = useI18n();
+const localePath = useLocalePath();
 const route = useRoute();
 
 const id = computed(() => String(route.params.id || ""));
 if (!id.value) {
-  await navigateTo("/article", { replace: true });
+  await navigateTo(localePath("/article"), { replace: true });
 }
 
-const { data: detailData, pending } = await useAsyncData(
+const { data: detailData, pending, error: detailError } = await useAsyncData(
   () => articleDataKey(id.value),
   async () => {
     const rid = id.value;
     if (!rid) {
       throw createError({ statusCode: 400, statusMessage: "Bad Request", message: "参数错误" });
     }
-    return await prefetchArticle(rid);
+    const data = await prefetchArticle(rid);
+    if (!data) {
+      throw createError({ statusCode: 404, statusMessage: "Not Found", message: "未找到文章" });
+    }
+    return data;
   },
   {
-    watch: [id],
     getCachedData: (key) => readArticleCache(key),
   },
 );
+
+const articleError = (error: unknown) => {
+  const { status, message } = toApiError(error);
+  return createError({ statusCode: status, message, fatal: true });
+};
+if (detailError.value) throw articleError(detailError.value);
+// A reactive key can fail after the initial setup when navigating between articles.
+watch(detailError, (error) => {
+  if (error) showError(articleError(error));
+});
 
 const article = computed(() => detailData.value || null);
 const timeText = computed(() =>
@@ -98,8 +113,8 @@ const articleHtml = computed(() => String(article.value?.html || ""));
 if (import.meta.client) {
   watch(article, (value) => {
     const warmNeighbors = () => {
-      if (value?.prev?.id) void prefetchArticle(String(value.prev.id))
-      if (value?.next?.id) void prefetchArticle(String(value.next.id))
+      if (value?.prev?.id) void prefetchArticle(String(value.prev.id)).catch(() => {})
+      if (value?.next?.id) void prefetchArticle(String(value.next.id)).catch(() => {})
     }
     if (typeof requestIdleCallback === "function") requestIdleCallback(warmNeighbors)
     else setTimeout(warmNeighbors, 200)

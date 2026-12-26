@@ -31,7 +31,12 @@ export default defineEventHandler(async (event) => {
   }
 
   const captchaToken = String(turnstileToken || captchaCode || '').trim()
-  if (!(await verifyTurnstileToken(captchaToken, getClientIp(event)))) {
+  const captchaConfigured = Boolean(settings.turnstileSiteKey || settings.turnstileSecretKey)
+  if (captchaConfigured && (!settings.turnstileSiteKey || !settings.turnstileSecretKey)) {
+    setResponseStatus(event, 503)
+    return { status: 503, msg: '人机验证配置不完整，请联系管理员' }
+  }
+  if (captchaConfigured && !(await verifyTurnstileToken(captchaToken, getClientIp(event)))) {
     setResponseStatus(event, 400)
     return { status: 400, msg: '人机验证失败，请重试' }
   }

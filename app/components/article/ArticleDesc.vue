@@ -47,7 +47,7 @@ const props = defineProps({
 
 function warmArticle() {
   const articleId = String(props.article?.id || '')
-  if (articleId) void prefetchArticle(articleId)
+  if (articleId) void prefetchArticle(articleId).catch(() => {})
 }
 </script>
 

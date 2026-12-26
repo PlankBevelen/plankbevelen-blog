@@ -12,6 +12,12 @@ export default defineEventHandler(async (event) => {
     const pageNum = clampPage(q.page)
     const pageSize = clampPageSize(q.limit)
     const keyword = String(q.q || '').trim()
+    const categoryId = q.categoryId === undefined ? undefined : Number(q.categoryId)
+    const categoryName = String(q.category || '').trim()
+    if (categoryId !== undefined && (!Number.isSafeInteger(categoryId) || categoryId <= 0 || Array.isArray(q.categoryId))) {
+      setResponseStatus(event, 400)
+      return { status: 400, msg: '分类参数错误', data: null }
+    }
     const sort = String(q.sort || 'created').toLowerCase()
     const offset = (pageNum - 1) * pageSize
 
@@ -19,7 +25,7 @@ export default defineEventHandler(async (event) => {
     const { articles } = getCollections(db)
 
     const pipeline: any[] = [
-      { $match: notDeleted },
+      { $match: { ...notDeleted, ...(categoryId !== undefined ? { categoryId } : {}) } },
       {
         $lookup: {
           from: 'categories',
@@ -30,6 +36,11 @@ export default defineEventHandler(async (event) => {
       },
       { $unwind: { path: '$category', preserveNullAndEmptyArrays: true } }
     ]
+
+    // Old category-name links remain exact filters, never search keywords.
+    if (categoryId === undefined && categoryName) {
+      pipeline.push({ $match: { 'category.name': categoryName } })
+    }
 
     if (keyword) {
       const rx = new RegExp(keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')

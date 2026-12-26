@@ -59,11 +59,12 @@ export function useArticleSeo(options: {
   updateTime: Ref<string | undefined>
 }) {
   const { t } = useI18n()
+  const localePath = useLocalePath()
   const siteUrl = useSiteUrl()
   const siteImage = useSiteImage()
   const { id, title, excerpt, cover, tags, createTime, updateTime } = options
 
-  const articleUrl = computed(() => `${siteUrl}/article/${id.value}`)
+  const articleUrl = computed(() => `${siteUrl}${localePath(`/article/${id.value}`)}`)
   const description = computed(() =>
     excerpt.value || t('pages.article.articleDetail.meta.description')
   )

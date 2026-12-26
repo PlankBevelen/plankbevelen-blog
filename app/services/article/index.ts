@@ -7,8 +7,8 @@ class ArticleService {
     return http.post<Article | null>('/article', article)
   }
 
-  getArticles(page = 1, limit = 10, q?: string, sort?: string) {
-    return http.getPage<Article[]>('/article', { page, limit, q, sort })
+  getArticles(page = 1, limit = 10, q?: string, sort?: string, categoryId?: string, category?: string) {
+    return http.getPage<Article[]>('/article', { page, limit, q, sort, categoryId, category })
   }
 
   getArticle(id: number | string) {

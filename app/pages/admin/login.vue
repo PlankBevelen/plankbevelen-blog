@@ -47,7 +47,7 @@
             />
           </el-form-item>
 
-          <el-form-item prop="captchaCode" class="login-form__captcha-item">
+          <el-form-item v-if="turnstileSiteKey" prop="captchaCode" class="login-form__captcha-item">
             <ClientOnly>
               <BaseTurnstile
                 ref="turnstileRef"
@@ -85,16 +85,6 @@ import { toApiError } from '@/utils/api-error'
 
 definePageMeta({ layout: false })
 
-useHead({
-  link: [
-    {
-      rel: 'preload',
-      as: 'script',
-      href: 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit',
-    },
-  ],
-})
-
 const adminStore = useAdminStore()
 const formRef = ref<FormInstance>()
 const turnstileRef = ref<{ reset: () => void } | null>(null)
@@ -114,11 +104,13 @@ const themeSwitch = computed({
   set: (v: boolean) => adminStore.setTheme(v ? 'dark' : 'light'),
 })
 
-const rules: FormRules = {
+const rules = computed<FormRules>(() => ({
   account: [{ required: true, message: '请输入账号', trigger: 'blur' }],
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
-  captchaCode: [{ required: true, message: '请完成人机验证', trigger: 'change' }],
-}
+  captchaCode: turnstileSiteKey.value
+    ? [{ required: true, message: '请完成人机验证', trigger: 'change' }]
+    : [],
+}))
 
 const resetTurnstile = () => {
   form.value.captchaCode = ''
