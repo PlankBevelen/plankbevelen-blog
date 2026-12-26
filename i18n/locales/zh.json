@@ -1,7 +1,7 @@
 {
   "site": {
     "name": "plankbevelen",
-    "description": "plankbevelen 的个人空间，记录想法、分享作品与生活中的探索。",
+    "description": "plankbevelen 的个人空间，记录想法、分享作品与生活中的探索",
     "keywords": "plankbevelen, plank, bevelen, 前端开发, 编程博客, 技术文章, 个人博客"
   },
   "header": {
@@ -19,7 +19,7 @@
   },
   "footer": {
     "title": "plankbevelen",
-    "description": "保持好奇，让想法发生。",
+    "description": "保持好奇，让想法发生",
     "copyright": "保留所有权利",
     "beian": "蜀ICP备2024114585号"
   },
@@ -72,10 +72,10 @@
       "empty": "暂无项目"
     },
     "intro": {
-      "title": "保持好奇。",
-      "subtitle": "让想法发生。",
-      "description": "写作、探索、创造。",
-      "detail": "在这里，留下一些自己的痕迹。",
+      "title": "保持好奇",
+      "subtitle": "让想法发生",
+      "description": "写作、探索、创造",
+      "detail": "在这里，留下一些自己的痕迹",
       "explore": "随便看看",
       "about": "认识一下"
     },
@@ -89,8 +89,8 @@
     },
     "more": {
       "eyebrow": "不止于此",
-      "title": "慢慢探索，持续生长。",
-      "description": "一些经历，一些朋友，还有下一次新的尝试。",
+      "title": "慢慢探索，持续生长",
+      "description": "一些经历，一些朋友，还有下一次新的尝试",
       "timeline": "时间线",
       "contact": "联系我"
     },
@@ -99,7 +99,7 @@
       "prompt": "和 AI 助手聊聊"
     },
     "viewAll": "查看全部",
-    "loadError": "记录暂时没有加载出来。",
+    "loadError": "记录暂时没有加载出来",
     "retry": "重新加载"
   },
   "toc": {
@@ -110,7 +110,7 @@
     "home": {
       "title": "plankbevelen",
       "meta": {
-        "description": "plankbevelen 的个人空间，记录想法、分享作品与生活中的探索。",
+        "description": "plankbevelen 的个人空间，记录想法、分享作品与生活中的探索",
         "keywords": "plankbevelen, plank, bevelen, 个人空间, 写作, 作品, 生活记录"
       }
     },
@@ -153,11 +153,11 @@
       "intro": "本页面说明本站（plankbevelen.cn）如何采集、使用和保存访问信息",
       "collect": {
         "title": "我们采集哪些信息",
-        "body": "本站会记录访问日志，包括：IP 地址、User-Agent（浏览器与设备信息）、访问路径与访问时间。这些信息仅用于访问统计（如页面浏览量、访客数）与安全排查"
+        "body": "本站会记录访问日志，包括：IP 地址、User-Agent（浏览器与设备信息）、访问路径与访问时间，这些信息仅用于访问统计（如页面浏览量、访客数）与安全排查"
       },
       "usage": {
         "title": "信息用途与保存期限",
-        "body": "访问日志仅用于本站访问统计与安全防护，不用于识别个人身份，也不会向第三方出售或共享。日志会保留一定周期后自动清理（默认 180 天）"
+        "body": "访问日志仅用于本站访问统计与安全防护，不用于识别个人身份，也不会向第三方出售或共享，日志会保留一定周期后自动清理（默认 180 天）"
       },
       "contact": {
         "title": "联系我们",
@@ -176,7 +176,7 @@
     "kicker": "你好，欢迎来到我的站点",
     "title1": "构建有趣且",
     "title2": "实用的东西",
-    "desc": "一个热爱技术的开发者，专注于有趣且实用的产品。在这里分享我的项目、想法和思考",
+    "desc": "一个热爱技术的开发者，专注于有趣且实用的产品，在这里分享我的项目、想法和思考",
     "article": "浏览文章",
     "project": "查看项目"
   },
@@ -227,11 +227,11 @@
   "error": {
     "notFound": {
       "title": "没有找到这个页面",
-      "description": "这个地址没有对应的内容。链接可能写错了，或者页面已经移走。"
+      "description": "这个地址没有对应的内容，链接可能写错了，或者页面已经移走"
     },
     "failed": {
       "title": "页面暂时打不开",
-      "description": "请求没有完成。可以稍后再试，或先回到首页。"
+      "description": "请求没有完成，可以稍后再试，或先回到首页"
     },
     "home": "返回首页",
     "back": "返回上一页",
