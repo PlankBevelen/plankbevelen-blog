@@ -60,6 +60,7 @@ import { usePageSeo } from "@/composables/useSeo";
 import { useSidebarData } from "@/composables/useSidebarData";
 import articleService from "@/services/article";
 import type { Article } from "@/types/data/article";
+import type { Category } from "@/types/data/category";
 
 const { t } = useI18n();
 const localePath = useLocalePath();
@@ -67,11 +68,9 @@ const route = useRoute();
 
 const keyword = ref(String(route.query.q || ""));
 
-const listQuery = computed(() => {
-  const cat = String(route.query.category || "").trim();
-  if (cat) return cat;
-  return String(route.query.q || "").trim();
-});
+const listQuery = computed(() => String(route.query.q || "").trim());
+const categoryId = computed(() => String(route.query.categoryId || "").trim());
+const categoryName = computed(() => String(route.query.category || "").trim());
 
 const listPage = computed(() => {
   const n = Number(route.query.page || 1);
@@ -80,7 +79,9 @@ const listPage = computed(() => {
 });
 
 const breadcrumbSuffix = computed(() => {
-  const cat = String(route.query.category || "");
+  const cat = categoryId.value
+    ? homeData.value?.categories?.find((item) => String(item.id) === categoryId.value)?.name || categoryId.value
+    : categoryName.value;
   if (cat) return cat;
   const q = String(route.query.q || "").trim();
   if (q) return q;
@@ -92,13 +93,16 @@ const breadcrumbSuffix = computed(() => {
 const { data: homeData } = useSidebarData();
 
 const { data: listData, pending: listPending } = useAsyncData(
-  () => `articles:${listPage.value}:${listQuery.value}`,
+  () => `articles:${JSON.stringify([listPage.value, listQuery.value, categoryId.value, categoryName.value])}`,
   async () => {
     try {
       const res = await articleService.getArticles(
         listPage.value,
         10,
         listQuery.value || undefined,
+        undefined,
+        categoryId.value || undefined,
+        categoryName.value || undefined,
       );
       return {
         data: (res.data || []) as Article[],
@@ -122,10 +126,10 @@ const onSearch = async () => {
   });
 };
 
-const onSelectCategory = async (item: any) => {
+const onSelectCategory = async (item: Category) => {
   await navigateTo({
     path: localePath("/article"),
-    query: { category: item.name },
+    query: { categoryId: String(item.id) },
   });
 };
 

@@ -72,7 +72,7 @@ pnpm dev
 | `NUXT_ADMIN_ACCOUNT` | 首次种子管理员账号 |
 | `NUXT_ADMIN_PASSWORD` | 首次种子密码哈希（Argon2id 或 SHA-256 hex） |
 | `REDIS_URL` | 可选。验证码、限流等短时数据 |
-| `NUXT_TURNSTILE_SITE_KEY` / `NUXT_TURNSTILE_SECRET_KEY` | 可选。Cloudflare Turnstile |
+| `NUXT_TURNSTILE_SITE_KEY` / `NUXT_TURNSTILE_SECRET_KEY` | 后台登录可选：两个都未配置时使用账号密码登录；配置时必须成对提供并通过验证。友链申请仍要求 Turnstile |
 | `NUXT_PUBLIC_AGENT_CHAT_URL` / `NUXT_PUBLIC_AGENT_HEALTH_URL` | 可选。本地助手服务，默认 `127.0.0.1:6543` |
 | `TRUST_PROXY` | 设为 `1` 时信任反向代理转发的客户端 IP |
 | `COOKIE_SECURE` | `1` 强制 Secure Cookie，`0` 关闭；生产环境默认开启 |
