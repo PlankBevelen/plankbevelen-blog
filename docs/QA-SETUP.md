@@ -1,0 +1,116 @@
+# 在生产服务器上整理旧部署并初始化 QA
+
+适用当前布局：生产容器 `plankbevelen-blog`、生产数据库容器 `mongo`、生产上传 `/var/www/uploads`。下面命令以 root 在 Ubuntu 上运行。
+
+## 准备
+
+- DNS 中 `test.plankbevelen.cn` 指向本服务器；如有 AAAA 记录，也必须指向可用的本机 IPv6。
+- 在 Cloudflare Turnstile 中准备允许此域名的 Site Key、Secret Key。
+- 已有 Git、Python 3、OpenSSL、curl、Nginx、Certbot、Docker Compose、Docker Buildx。不升级或重启 Docker/Nginx 服务。
+- 同机构建需要至少 3GiB 可用内存、Docker 数据目录至少 10GiB 可用磁盘；QA 初始化至少需要 1.5GiB 可用内存。资源不足会停止，不能通过降低检查阈值强行运行。
+
+```bash
+free -h
+df -h / /var/lib/docker
+docker compose version
+docker buildx version
+command -v python3 openssl curl nginx certbot
+```
+
+## 获取独立代码
+
+不要在生产代码目录中切换分支。
+
+```bash
+test ! -e /var/www/plankbevelen-blog-qa || {
+  echo 'QA 目录已存在，请先检查，不要覆盖'; exit 1;
+}
+git clone --branch qa --single-branch \
+  git@github.com:PlankBevelen/plankbevelen-blog.git \
+  /var/www/plankbevelen-blog-qa
+cd /var/www/plankbevelen-blog-qa
+```
+
+## 先归档旧部署
+
+```bash
+bash deploy/cleanup-legacy.sh
+```
+
+脚本检查全部容器挂载和主机进程是否引用旧 JS、日志路径；有引用就停止。只删除已停止的旧 PM2 应用记录，将旧 JS 和日志移动到 `/root/plankbevelen-legacy-时间戳/`。密钥、`html`、生产代码、生产上传、Docker 容器和数据库数据均保留。备份目录包含私有配置，不要公开上传。
+
+## 初始化 QA
+
+```bash
+bash deploy/bootstrap-qa.sh
+```
+
+按提示输入 Turnstile 两个 Key 和 QA 管理员密码。Certbot 可能询问邮箱与服务条款。
+
+脚本会：
+
+1. 使用限制为 1 CPU、2GiB 内存的临时构建容器生成 QA 镜像，结束后只移除这个构建器。
+2. 生成独立登录密钥、密码哈希、MongoDB 密码；写入权限为 600 的 QA `.env`。
+3. 创建独立 MongoDB 容器 `plankbevelen-mongo-qa`、卷 `plankbevelen-mongo-qa-data`，仅映射 `127.0.0.1:27018`，内存上限 512MiB。
+4. 增加只匹配测试域名的临时 HTTP 站点，用 webroot 申请证书，保留生产站点配置。
+5. 启动仅监听 `127.0.0.1:3001` 的 QA 应用，内存上限 768MiB、CPU 上限 0.5。
+6. 检查健康接口后安装 QA 专用 Nginx 配置，通过 `nginx -t` 后平滑重载。
+7. 比较生产容器和生产 MongoDB 的 ID、启动时间，确认它们没有被重建或重启。
+
+初始化不会复制生产数据库，也不复用生产 AI 服务；QA 助手默认使用独立的 6544 端口，未启动时显示离线。
+
+## 校验
+
+```bash
+curl -fsS https://plankbevelen.cn/api/health
+curl -fsS https://test.plankbevelen.cn/api/health
+curl -fsS https://test.plankbevelen.cn/robots.txt
+docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
+```
+
+QA 健康接口应返回当前版本与提交 SHA，MongoDB 为 `ok`；robots 应禁止收录。QA 后台 `/admin/login`，账号 `qa-admin`，密码是初始化时输入的密码。
+
+## 可用内存不足时
+
+在另一台相同 CPU 架构的 Linux 构建机检出相同 QA 提交，执行：
+
+```bash
+bash deploy/build-qa-image.sh
+QA_SHA=$(git rev-parse --short=12 HEAD)
+docker save "plankbevelen-blog-qa:${QA_SHA}" | gzip > plankbevelen-qa-image.tar.gz
+scp plankbevelen-qa-image.tar.gz root@你的服务器地址:/root/
+```
+
+生产服务器读取预构建镜像后初始化，不在本机构建：
+
+```bash
+gzip -dc /root/plankbevelen-qa-image.tar.gz | docker load
+cd /var/www/plankbevelen-blog-qa
+QA_SKIP_BUILD=1 bash deploy/bootstrap-qa.sh
+```
+
+脚本校验镜像提交与 QA 环境标签。首次初始化完成后，后续发布也支持 `QA_SKIP_BUILD=1 bash deploy/release-qa.sh 提交SHA`。内存不足的服务器不能直接使用默认的同机构建发布流程。
+
+## 首次初始化中断后
+
+不要删除 MongoDB 卷，也不要重新生成已有 `.env`。日志分别查看：
+
+```bash
+docker logs --tail 80 plankbevelen-mongo-qa
+docker logs --tail 80 plankbevelen-blog-qa
+nginx -t
+```
+
+如果只是证书验证失败，修好 DNS/80 端口访问后继续：
+
+```bash
+certbot certonly --webroot -w /var/www/plankbevelen-qa-acme \
+  --cert-name test.plankbevelen.cn -d test.plankbevelen.cn \
+  --deploy-hook 'nginx -t && systemctl reload nginx'
+cd /var/www/plankbevelen-blog-qa
+QA_SKIP_BUILD=1 bash deploy/release-qa.sh "$(cat /root/plankbevelen-qa-bootstrap/revision)"
+```
+
+禁止使用 `docker system prune`、`docker volume prune`、`docker compose down -v` 清理本次初始化。
+
+构建器资源限制采用 [Docker 容器驱动](https://docs.docker.com/build/builders/drivers/docker-container/) 的参数；证书采用 [Certbot webroot](https://eff-certbot.readthedocs.io/en/stable/using.html#webroot)，不使用需要停止 Nginx 的 standalone 模式。

@@ -32,8 +32,10 @@ WORKDIR /app
 ENV NODE_ENV=production
 ARG APP_VERSION=unversioned
 ARG GIT_COMMIT=unknown
+ARG NUXT_PUBLIC_SITE_ENV=production
 LABEL org.opencontainers.image.version=$APP_VERSION
 LABEL org.opencontainers.image.revision=$GIT_COMMIT
+LABEL io.plankbevelen.site-env=$NUXT_PUBLIC_SITE_ENV
 LABEL org.opencontainers.image.source="https://github.com/PlankBevelen/plankbevelen-blog"
 ENV APP_VERSION=$APP_VERSION
 ENV GIT_COMMIT=$GIT_COMMIT

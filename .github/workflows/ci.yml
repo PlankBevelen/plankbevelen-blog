@@ -26,6 +26,12 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Check version, release notes and tag
         run: pnpm version:check
+      - name: Check QA deployment shell syntax
+        run: |
+          bash -n deploy/release-qa.sh
+          bash -n deploy/build-qa-image.sh
+          bash -n deploy/cleanup-legacy.sh
+          bash -n deploy/bootstrap-qa.sh
       - name: Unit tests
         run: pnpm test
       - name: Production build

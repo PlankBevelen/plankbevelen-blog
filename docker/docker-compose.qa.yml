@@ -15,10 +15,19 @@ services:
       UPLOAD_DIR: /var/www/uploads-qa
       NUXT_PUBLIC_SITE_URL: https://test.plankbevelen.cn
       NUXT_PUBLIC_SITE_ENV: qa
+      NUXT_MONGO_DB: plankbevelen-blog-qa
+      NUXT_MONGO_URI: ${NUXT_MONGO_URI:?Set a separate QA MongoDB URI in .env}
     network_mode: host
     volumes:
       - /var/www/uploads-qa:/var/www/uploads-qa
     restart: unless-stopped
+    mem_limit: 768m
+    memswap_limit: 768m
+    cpus: 0.5
+    oom_score_adj: 500
+    pids_limit: 256
+    command:
+      ["node", "--max-old-space-size=384", "--dns-result-order=ipv4first", "--no-network-family-autoselection", ".output/server/index.mjs"]
     healthcheck:
       test:
         [
