@@ -72,7 +72,23 @@ docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
 
 QA 健康接口应返回当前版本与提交 SHA，MongoDB 为 `ok`；robots 应禁止收录。QA 后台 `/admin/login`，账号 `qa-admin`，密码是初始化时输入的密码。
 
-## 可用内存不足时
+## 后续自动发布
+
+PR 合入 `qa` 后产生的 push 会自动运行 `Deploy QA`：
+
+1. GitHub 构建机执行版本检查、Node 单元测试、Python 部署保护测试和构建。
+2. 构建相同提交的 `linux/amd64` QA 镜像，推送到私有的 `ghcr.io/plankbevelen/plankbevelen-blog-qa`。
+3. 服务器只拉取本次构建返回的不可变 digest，验证 OCI 提交、版本、QA 环境标签及架构，再启动 QA 应用；服务器不执行构建。
+4. 使用短期 `GITHUB_TOKEN`，只给镜像构建任务 `packages: write`，部署任务仅 `packages: read`。服务器凭据写在私有临时 Docker 配置目录，任务结束后清除，不修改生产 Docker 登录配置。
+5. 更新前后核对生产容器和 MongoDB 的 ID、启动时间。QA 健康检查失败时恢复原 QA 镜像；重复发布同一提交保留已有 `previous`。
+
+仓库仍只需原有四项 SSH Secrets，不需要新增个人访问令牌、服务器公钥或手工上传镜像。工作流只操作 QA 容器和 QA 专用 Nginx 文件。代码发布不会同步生产数据，也不会清空 QA 数据库、上传目录或重建数据库容器。
+
+回滚时在 Actions 中选择 `Deploy QA`、分支 `qa`，勾选 `rollback`，会直接使用本机 `previous` 镜像，不重新构建或拉取。
+
+## 手动发布的备用方式
+
+以下只用于自动工作流不可用时的手动恢复；正常合入 QA 不需要这些步骤。
 
 在另一台相同 CPU 架构的 Linux 构建机检出相同 QA 提交，执行：
 

@@ -64,22 +64,38 @@ AVAILABLE_KB=$(awk '/MemAvailable:/ { print $2 }' /proc/meminfo)
 
 install -d -o www-data -g www-data -m 755 /var/www/uploads-qa
 had_current=0
+old_image_id=''
+new_image_id=$(docker image inspect -f '{{.Id}}' "$IMAGE")
 if docker image inspect plankbevelen-blog-qa:current >/dev/null 2>&1; then
   had_current=1
-  docker tag plankbevelen-blog-qa:current plankbevelen-blog-qa:previous
+  old_image_id=$(docker image inspect -f '{{.Id}}' plankbevelen-blog-qa:current)
+  old_revision=$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' plankbevelen-blog-qa:current)
+  if [[ "$old_image_id" != "$new_image_id" && "$old_revision" != "$REVISION" ]]; then
+    docker tag "$old_image_id" plankbevelen-blog-qa:previous
+  fi
 fi
 docker tag "$IMAGE" plankbevelen-blog-qa:current
 docker tag "$IMAGE" "plankbevelen-blog-qa:${VERSION_TAG}"
 export IMAGE_TAG=current
-if ! "${COMPOSE[@]}" up -d --wait --no-build; then
+restore_qa_app() {
   if [[ "$had_current" -eq 1 ]]; then
-    docker tag plankbevelen-blog-qa:previous plankbevelen-blog-qa:current
-    "${COMPOSE[@]}" up -d --wait --no-build
+    docker tag "$old_image_id" plankbevelen-blog-qa:current || return 1
+    "${COMPOSE[@]}" up -d --wait --no-build || return 1
+  else
+    "${COMPOSE[@]}" stop web || return 1
   fi
+}
+if ! "${COMPOSE[@]}" up -d --wait --no-build; then
+  restore_qa_app || echo "QA 自动恢复失败，请检查 QA 容器" >&2
   echo "QA 启动失败；生产容器未操作" >&2
   exit 1
 fi
-curl --fail --silent --show-error http://127.0.0.1:3001/api/health >/dev/null
+if ! curl --fail --silent --show-error --max-time 20 http://127.0.0.1:3001/api/health |
+  QA_EXPECTED_REVISION="$REVISION" python3 -c 'import json,os,sys; data=json.load(sys.stdin)["data"]; assert data.get("mongo")=="ok" and data.get("revision")==os.environ["QA_EXPECTED_REVISION"], "QA revision or database health mismatch"'; then
+  restore_qa_app || echo "QA 自动恢复失败，请检查 QA 容器" >&2
+  echo "QA 健康检查未通过，已尝试恢复上一运行镜像" >&2
+  exit 1
+fi
 
 # Only QA-owned Nginx files are installed. Restore them if validation fails.
 QA_SITE=/etc/nginx/sites-available/plankbevelen-qa.conf
@@ -118,11 +134,13 @@ install -m 644 deploy/nginx/plankbevelen-qa.conf "$QA_SITE"
 ln -sfn "$QA_SITE" "$QA_LINK"
 if ! nginx -t; then
   restore_qa_config
+  restore_qa_app || echo "QA 自动恢复失败，请检查 QA 容器" >&2
   echo "QA Nginx 配置未通过，已恢复 QA 配置；未重载 Nginx" >&2
   exit 1
 fi
 if ! systemctl reload nginx; then
   restore_qa_config
+  restore_qa_app || echo "QA 自动恢复失败，请检查 QA 容器" >&2
   echo "Nginx 重载失败，已恢复磁盘上的 QA 配置；请检查服务状态" >&2
   exit 1
 fi

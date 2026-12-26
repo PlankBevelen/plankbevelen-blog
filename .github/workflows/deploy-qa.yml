@@ -10,6 +10,10 @@ on:
         type: boolean
         default: false
 
+permissions:
+  contents: read
+  packages: read
+
 concurrency:
   group: deploy-qa
   cancel-in-progress: false
@@ -18,26 +22,108 @@ jobs:
   validate:
     if: inputs.rollback != true
     uses: ./.github/workflows/ci.yml
-  deploy:
+  image:
     needs: [validate]
-    if: ${{ always() && !cancelled() && (needs.validate.result == 'success' || inputs.rollback == true) }}
+    if: inputs.rollback != true
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image_ref: ${{ steps.publish.outputs.image_ref }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Build QA image on GitHub runner
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER_TYPE: ${{ github.event.repository.owner.type }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/qa
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          version=$(node -p 'require("./package.json").version')
+          repository="ghcr.io/${GITHUB_REPOSITORY,,}-qa"
+          owner_kind=users
+          if [ "$OWNER_TYPE" = Organization ]; then owner_kind=orgs; fi
+          package_api="$owner_kind/$GITHUB_REPOSITORY_OWNER/packages/container/plankbevelen-blog-qa"
+          if visibility=$(gh api "$package_api" --jq .visibility 2>"$RUNNER_TEMP/package-check.err"); then
+            test "$visibility" = private
+          elif ! grep -q 'HTTP 404' "$RUNNER_TEMP/package-check.err"; then
+            echo 'Unable to verify QA registry visibility'
+            exit 1
+          fi
+          docker build --platform linux/amd64 -f docker/Dockerfile \
+            --build-arg RELEASE_CHANNEL=qa \
+            --build-arg NUXT_PUBLIC_SITE_URL=https://test.plankbevelen.cn \
+            --build-arg NUXT_PUBLIC_SITE_ENV=qa \
+            --build-arg APP_VERSION="$version" \
+            --build-arg GIT_COMMIT="$GITHUB_SHA" \
+            -t "$repository:$GITHUB_SHA" .
+          docker push "$repository:$GITHUB_SHA"
+          test "$(gh api "$package_api" --jq .visibility)" = private
+          image_ref=$(docker image inspect --format '{{index .RepoDigests 0}}' "$repository:$GITHUB_SHA")
+          case "$image_ref" in "$repository"@sha256:*) ;; *) exit 1;; esac
+          echo "image_ref=$image_ref" >> "$GITHUB_OUTPUT"
+  deploy:
+    needs: [validate, image]
+    if: ${{ always() && !cancelled() && (inputs.rollback == true || (needs.validate.result == 'success' && needs.image.result == 'success')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Deploy QA over SSH
         uses: appleboy/ssh-action@v1.2.2
+        env:
+          QA_REGISTRY_TOKEN: ${{ github.token }}
+          QA_IMAGE_REF: ${{ needs.image.outputs.image_ref }}
+          QA_REGISTRY_USER: ${{ github.actor }}
+          QA_REVISION: ${{ github.sha }}
+          QA_REF: ${{ github.ref }}
+          QA_ROLLBACK: ${{ inputs.rollback }}
         with:
           host: ${{ secrets.SSH_HOST }}
           port: ${{ secrets.SSH_PORT }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
-          command_timeout: 30m
+          envs: QA_REGISTRY_TOKEN,QA_IMAGE_REF,QA_REGISTRY_USER,QA_REVISION,QA_REF,QA_ROLLBACK
+          command_timeout: 20m
           script: |
             set -euo pipefail
+            test "$QA_REF" = refs/heads/qa
             cd /var/www/plankbevelen-blog-qa
-            git fetch origin qa
-            git checkout -B qa origin/qa
-            if [ "${{ inputs.rollback }}" = "true" ]; then
+            exec 9>/var/lock/plankbevelen-qa.lock
+            flock -w 120 9
+            production_before=$(docker inspect -f '{{.Name}} {{.Id}} {{.State.StartedAt}}' plankbevelen-blog mongo)
+            verify_production() {
+              result=$?
+              trap - EXIT
+              production_after=$(docker inspect -f '{{.Name}} {{.Id}} {{.State.StartedAt}}' plankbevelen-blog mongo)
+              if [ "$production_before" != "$production_after" ]; then
+                echo 'Production container baseline changed'
+                exit 1
+              fi
+              exit "$result"
+            }
+            trap verify_production EXIT
+            if [ "$QA_ROLLBACK" = true ]; then
+              unset QA_REGISTRY_TOKEN
               bash deploy/rollback-qa.sh
             else
-              bash deploy/release-qa.sh '${{ github.sha }}'
+              timeout 90 git fetch origin qa
+              git merge-base --is-ancestor "$QA_REVISION" origin/qa
+              git checkout -B qa "$QA_REVISION"
+              nice -n 10 python3 deploy/pull-qa-image.py \
+                --image "$QA_IMAGE_REF" --revision "$QA_REVISION" \
+                --registry-user "$QA_REGISTRY_USER"
+              unset QA_REGISTRY_TOKEN
+              QA_SKIP_BUILD=1 bash deploy/release-qa.sh "$QA_REVISION"
             fi

@@ -2,7 +2,7 @@
 
 [plankbevelen](https://plankbevelen.cn) 的个人空间，记录想法、分享作品与生活中的探索。前台用 Nuxt 做服务端渲染，后台管理文章、分类、友链和站点配置，数据存在 MongoDB。
 
-当前候选版本：`v0.2.0-rc.4`。版本规则见 [版本与分支管理](docs/VERSIONING.md)，变更见 [更新记录](CHANGELOG.md)。
+当前候选版本：`v0.2.0-rc.5`。版本规则见 [版本与分支管理](docs/VERSIONING.md)，变更见 [更新记录](CHANGELOG.md)。
 
 [![首页](docs/images/home.png)](https://plankbevelen.cn)
 
