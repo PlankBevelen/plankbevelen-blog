@@ -69,7 +69,8 @@ new_image_id=$(docker image inspect -f '{{.Id}}' "$IMAGE")
 if docker image inspect plankbevelen-blog-qa:current >/dev/null 2>&1; then
   had_current=1
   old_image_id=$(docker image inspect -f '{{.Id}}' plankbevelen-blog-qa:current)
-  if [[ "$old_image_id" != "$new_image_id" ]]; then
+  old_revision=$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' plankbevelen-blog-qa:current)
+  if [[ "$old_image_id" != "$new_image_id" && "$old_revision" != "$REVISION" ]]; then
     docker tag "$old_image_id" plankbevelen-blog-qa:previous
   fi
 fi

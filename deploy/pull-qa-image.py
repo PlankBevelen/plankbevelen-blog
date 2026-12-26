@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import signal
 import shutil
 import subprocess
 import tempfile
@@ -27,6 +28,10 @@ def validate_image(info, revision, version):
             or labels.get('org.opencontainers.image.version') != version
             or info.get('Architecture') != 'amd64' or info.get('Os') != 'linux'):
         raise ValueError('QA image revision, environment, version or platform mismatch')
+
+
+def interrupted(signum, frame):
+    raise RuntimeError('QA image pull interrupted; running containers were not changed')
 
 
 def main():
@@ -59,6 +64,7 @@ def main():
         raise ValueError('Registry credential directory cannot be a symlink')
     directory = Path(tempfile.mkdtemp(prefix='job-', dir=PRIVATE_CONFIG))
     docker = ['docker', '--config', str(directory)]
+    previous_handler = signal.signal(signal.SIGTERM, interrupted)
     try:
         # Only this private temporary config is used. Existing production Docker
         # credentials are untouched, and the token never appears in argv/logs.
@@ -82,6 +88,7 @@ def main():
     finally:
         if directory.parent == PRIVATE_CONFIG and not directory.is_symlink():
             shutil.rmtree(directory)
+        signal.signal(signal.SIGTERM, previous_handler)
 
 
 if __name__ == '__main__':
