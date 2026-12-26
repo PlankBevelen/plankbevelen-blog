@@ -2,7 +2,7 @@
 
 [plankbevelen](https://plankbevelen.cn) 的个人空间，记录想法、分享作品与生活中的探索。前台用 Nuxt 做服务端渲染，后台管理文章、分类、友链和站点配置，数据存在 MongoDB。
 
-当前候选版本：`v0.2.0-rc.1`。版本规则见 [版本与分支管理](docs/VERSIONING.md)，变更见 [更新记录](CHANGELOG.md)。
+当前候选版本：`v0.2.0-rc.2`。版本规则见 [版本与分支管理](docs/VERSIONING.md)，变更见 [更新记录](CHANGELOG.md)。
 
 [![首页](docs/images/home.png)](https://plankbevelen.cn)
 
@@ -132,25 +132,15 @@ Nginx 和证书留在宿主机，反代到对应端口。
 
 ### 首次上线 QA
 
-1. DNS 把 `test.plankbevelen.cn` 指到服务器。
-2. 克隆仓库到 `/var/www/plankbevelen-blog-qa`，检出 `qa` 分支。
-3. 在该目录写 `.env`，至少包含与生产隔离的库名和站点变量，例如：
+先将 `test.plankbevelen.cn` 指到服务器，准备允许该域名的 Turnstile Site Key 与 Secret Key。
 
 ```bash
-NUXT_MONGO_URI=mongodb://127.0.0.1:27017
-NUXT_MONGO_DB=plankbevelen-blog-qa
-NUXT_PUBLIC_SITE_URL=https://test.plankbevelen.cn
-NUXT_PUBLIC_SITE_ENV=qa
-NUXT_AUTH_SECRET=另备一套密钥
-NUXT_ADMIN_ACCOUNT=admin
-NUXT_ADMIN_PASSWORD=$argon2id$...
-TRUST_PROXY=1
+git clone --branch qa --single-branch git@github.com:PlankBevelen/plankbevelen-blog.git /var/www/plankbevelen-blog-qa
+cd /var/www/plankbevelen-blog-qa
+bash deploy/cleanup-legacy.sh
+bash deploy/bootstrap-qa.sh
 ```
 
-4. 先申请证书（配置里的证书路径与 Certbot 默认一致）：
+脚本只归档确认未被使用的旧部署文件，保留 SSH 密钥。QA 数据库使用独立容器、数据卷和 `127.0.0.1:27018`；QA 应用使用 3001 端口，Nginx 使用 QA 专用文件。初始化交互生成 QA `.env`，不复制生产凭据。
 
-```bash
-certbot certonly --nginx -d test.plankbevelen.cn
-```
-
-5. 推送或手动跑 **Deploy QA**，或在服务器执行 `bash deploy/release-qa.sh`。
+同机构建需要至少 3GiB 可用内存、10GiB 可用磁盘；资源不足时停止，可改用其他 Linux 机器构建的镜像。完整命令、恢复步骤和限制见 [QA 初始化说明](docs/QA-SETUP.md)。
