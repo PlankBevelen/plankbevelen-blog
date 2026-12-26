@@ -19,7 +19,7 @@ describe.skipIf(process.platform === 'win32')('QA deployment isolation', () => {
     fs.writeFileSync(path.join(root, '.env'), 'QA_TEST=1\n')
     fs.writeFileSync(path.join(root, 'cert/fullchain.pem'), 'test certificate')
     fs.writeFileSync(path.join(root, 'cert/privkey.pem'), 'test key placeholder')
-    fs.writeFileSync(path.join(root, 'package.json'), '{"version":"0.2.0-rc.2"}')
+    fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ version: '0.2.0-rc.3' }, null, 2) + '\n')
     fs.writeFileSync(path.join(root, 'compose.json'), JSON.stringify({ services: { web: { environment } } }))
     const command = (name: string, body: string) => {
       const filename = path.join(root, 'bin', name)
