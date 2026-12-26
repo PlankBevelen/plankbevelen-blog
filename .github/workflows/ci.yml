@@ -32,6 +32,9 @@ jobs:
           bash -n deploy/build-qa-image.sh
           bash -n deploy/cleanup-legacy.sh
           bash -n deploy/bootstrap-qa.sh
+          bash -n deploy/rollback-qa.sh
+      - name: QA registry deployment guard tests
+        run: python3 -B -m unittest discover -s test/deploy -p 'test_*.py' -v
       - name: Unit tests
         run: pnpm test
       - name: Production build
