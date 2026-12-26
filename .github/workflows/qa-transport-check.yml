@@ -1,0 +1,39 @@
+name: Verify QA artifact transport
+on:
+  push:
+    branches: [ops/qa-transport-check]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  transport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify server-pull transport
+        uses: appleboy/ssh-action@v1.2.2
+        env:
+          ARTIFACT_TOKEN: ${{ github.token }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          envs: ARTIFACT_TOKEN
+          command_timeout: 5m
+          script: |
+            set -eu
+            umask 077
+            install -d -m 700 /root/codex-qa-automation
+            python3 - <<'PY'
+            import json,os,subprocess,time
+            target='/root/codex-qa-automation/cdn-check.zip'
+            config='header = '+json.dumps('Authorization: Bearer '+os.environ['ARTIFACT_TOKEN'])+'\n'
+            start=time.monotonic()
+            result=subprocess.run(['curl','--config','-','--fail','--silent','--show-error','--location','--proto','=https','--proto-redir','=https','--connect-timeout','15','--max-time','180','--speed-time','30','--speed-limit','32768','--max-filesize','157286400','--output',target,'--write-out','http=%{http_code} bytes=%{size_download} speed=%{speed_download}\n','https://api.github.com/repos/PlankBevelen/plankbevelen-blog/actions/artifacts/17911544898/zip'],input=config,text=True)
+            print('Artifact server-pull result:',result.returncode,'seconds:',round(time.monotonic()-start,1))
+            if os.path.exists(target):os.unlink(target)
+            PY
+            docker ps --format '{{.Names}} {{.Status}}'
+            docker exec mongo sh -c 'command -v mongodump; command -v mongorestore'
+            command -v rsync
