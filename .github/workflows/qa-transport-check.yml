@@ -26,14 +26,51 @@ jobs:
             umask 077
             install -d -m 700 /root/codex-qa-automation
             python3 - <<'PY'
-            import json,os,subprocess,time
-            target='/root/codex-qa-automation/cdn-check.zip'
-            config='header = '+json.dumps('Authorization: Bearer '+os.environ['ARTIFACT_TOKEN'])+'\n'
+            import concurrent.futures,json,os,subprocess,time,urllib.request,urllib.error,urllib.parse
+            class NoRedirect(urllib.request.HTTPRedirectHandler):
+                def redirect_request(self,*args,**kwargs):return None
+            request=urllib.request.Request('https://api.github.com/repos/PlankBevelen/plankbevelen-blog/actions/artifacts/17911544898/zip',headers={'Authorization':'Bearer '+os.environ['ARTIFACT_TOKEN'],'User-Agent':'plankbevelen-qa-deploy'})
+            try:
+                urllib.request.build_opener(NoRedirect).open(request,timeout=20)
+                raise RuntimeError('Expected an artifact redirect')
+            except urllib.error.HTTPError as error:
+                if error.code!=302:raise RuntimeError('Artifact API status '+str(error.code))
+                url=error.headers['Location']
+            host=urllib.parse.urlsplit(url)
+            assert host.scheme=='https' and host.hostname.endswith(('.blob.core.windows.net','.githubusercontent.com'))
+            print('Artifact storage host:',host.hostname)
             start=time.monotonic()
-            result=subprocess.run(['curl','--config','-','--fail','--silent','--show-error','--location','--proto','=https','--proto-redir','=https','--connect-timeout','15','--max-time','180','--speed-time','30','--speed-limit','32768','--max-filesize','157286400','--output',target,'--write-out','http=%{http_code} bytes=%{size_download} speed=%{speed_download}\n','https://api.github.com/repos/PlankBevelen/plankbevelen-blog/actions/artifacts/17911544898/zip'],input=config,text=True)
-            print('Artifact server-pull result:',result.returncode,'seconds:',round(time.monotonic()-start,1))
-            if os.path.exists(target):os.unlink(target)
+            def part(index):
+                low=index*1048576;high=low+1048575
+                req=urllib.request.Request(url,headers={'Range':f'bytes={low}-{high}'})
+                with urllib.request.urlopen(req,timeout=30) as response:
+                    assert response.status==206 and response.headers['Content-Range']==f'bytes {low}-{high}/100901363'
+                    size=0
+                    while True:
+                        chunk=response.read(65536)
+                        if not chunk:break
+                        size+=len(chunk)
+                        if time.monotonic()-start>100:raise RuntimeError('Parallel probe timeout')
+                    assert size==1048576
+                    return size
+            try:
+                with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:total=sum(pool.map(part,range(16)))
+                print('Parallel probe bytes:',total,'seconds:',round(time.monotonic()-start,1),'bytes_per_second:',round(total/(time.monotonic()-start)))
+            except Exception as error:print('Parallel probe failed:',type(error).__name__)
+            production=json.loads(subprocess.check_output(['docker','inspect','plankbevelen-blog']))[0]
+            environment=dict(item.split('=',1) for item in production['Config']['Env'] if '=' in item)
+            uri=environment.get('NUXT_MONGO_URI') or environment.get('MONGODB_URI') or 'mongodb://127.0.0.1:27017'
+            database=environment.get('NUXT_MONGO_DB') or environment.get('MONGODB_DB') or 'plankbevelen-blog'
+            cfg='/root/codex-qa-automation/source-probe.json'
+            with open(cfg,'w') as f:json.dump({'uri':uri},f)
+            os.chmod(cfg,0o600)
+            code='const c=JSON.parse(require("fs").readFileSync("/run/source.json","utf8"));const d=(new Mongo(c.uri)).getDB('+json.dumps(database)+');const s=d.stats();print(JSON.stringify({database:d.getName(),dataSize:s.dataSize,collections:d.getCollectionInfos().filter(x=>x.type==="collection"&&!x.name.startsWith("system.")).map(x=>({name:x.name,count:d.getCollection(x.name).estimatedDocumentCount()}))}));'
+            cmd=['docker','run','--rm','--network','host','--read-only','--memory','256m','--memory-swap','256m','--cpus','0.25','--pids-limit','128','--cap-drop','ALL','--security-opt','no-new-privileges','--tmpfs','/tmp:rw,nosuid,noexec,size=64m','--tmpfs','/root/.mongodb:rw,nosuid,noexec,size=16m','--mount',f'type=bind,src={cfg},dst=/run/source.json,readonly','mongo:7.0','mongosh','--quiet','--norc','--nodb','--eval',code]
+            result=subprocess.run(cmd,text=True,capture_output=True)
+            os.unlink(cfg)
+            print('Production data metadata:',result.stdout.replace(uri,'[REDACTED]') if result.returncode==0 else 'probe failed '+str(result.returncode))
             PY
             docker ps --format '{{.Names}} {{.Status}}'
             docker exec mongo sh -c 'command -v mongodump; command -v mongorestore'
             command -v rsync
+            du -sm /var/www/uploads /var/www/uploads-qa
