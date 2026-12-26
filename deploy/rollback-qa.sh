@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT=/var/www/plankbevelen-blog-qa
-COMPOSE=(docker compose -f "$ROOT/docker/docker-compose.qa.yml")
+COMPOSE=(docker compose --env-file "$ROOT/.env" -f "$ROOT/docker/docker-compose.qa.yml")
 
 cd "$ROOT"
 

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT=/var/www/plankbevelen-blog-qa
-COMPOSE=(docker compose -f "$ROOT/docker/docker-compose.qa.yml")
+COMPOSE=(docker compose --env-file "$ROOT/.env" -f "$ROOT/docker/docker-compose.qa.yml")
 cd "$ROOT"
 
 git fetch origin qa
@@ -44,10 +44,15 @@ REVISION=$(git rev-parse HEAD)
 SHA=$(git rev-parse --short=12 HEAD)
 [[ -n "$VERSION" ]] || { echo "缺少版本号" >&2; exit 1; }
 VERSION_TAG="v${VERSION}-${SHA}"
-if [[ "${QA_SKIP_BUILD:-0}" != 1 ]]; then
+IMAGE="plankbevelen-blog-qa:${SHA}"
+image_verified=0
+if [[ "$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$IMAGE" 2>/dev/null || true)" == "$REVISION" ]] &&
+   [[ "$(docker image inspect -f '{{index .Config.Labels "io.plankbevelen.site-env"}}' "$IMAGE" 2>/dev/null || true)" == qa ]]; then
+  image_verified=1
+fi
+if [[ "${QA_SKIP_BUILD:-0}" != 1 && "$image_verified" != 1 ]]; then
   bash deploy/build-qa-image.sh
 fi
-IMAGE="plankbevelen-blog-qa:${SHA}"
 [[ "$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$IMAGE")" == "$REVISION" ]] || {
   echo "QA 镜像提交与部署提交不一致" >&2; exit 1;
 }
