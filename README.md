@@ -30,6 +30,8 @@
 
 ## 本地开发
 
+任务分支只使用 `feat/*` 和 `hotfix/*`：功能、文档、维护和发布准备归入 `feat/*`，问题修复归入 `hotfix/*`。从最新 `origin/qa` 开分支，通过 PR 合入 `qa` 测试，验收后 PR → `main` 发布。完整规则见 [开发与版本管理](docs/VERSIONING.md)。
+
 ```bash
 pnpm install
 ```

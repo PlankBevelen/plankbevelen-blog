@@ -5,7 +5,7 @@ on:
   pull_request:
     branches: [main, qa]
   push:
-    branches: ['feat/**', 'fix/**', 'chore/**', 'release/**']
+    branches: ['feat/**', 'hotfix/**']
     tags: ['v*']
 
 permissions:
@@ -16,6 +16,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      - name: Check branch naming
+        if: github.ref_type != 'tag'
+        env:
+          BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
+        run: |
+          case "$BRANCH_NAME" in
+            main|qa|feat/?*|hotfix/?*) ;;
+            *) echo 'Only main, qa, feat/* and hotfix/* branches are allowed.' >&2; exit 1 ;;
+          esac
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
