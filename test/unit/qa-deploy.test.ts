@@ -19,7 +19,7 @@ describe.skipIf(process.platform === 'win32')('QA deployment isolation', () => {
     fs.writeFileSync(path.join(root, '.env'), 'QA_TEST=1\n')
     fs.writeFileSync(path.join(root, 'cert/fullchain.pem'), 'test certificate')
     fs.writeFileSync(path.join(root, 'cert/privkey.pem'), 'test key placeholder')
-    fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ version: '0.2.0-rc.3' }, null, 2) + '\n')
+    fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ version: '0.2.0-rc.4' }, null, 2) + '\n')
     fs.writeFileSync(path.join(root, 'compose.json'), JSON.stringify({ services: { web: { environment } } }))
     const command = (name: string, body: string) => {
       const filename = path.join(root, 'bin', name)
@@ -27,7 +27,7 @@ describe.skipIf(process.platform === 'win32')('QA deployment isolation', () => {
     }
     command('git', 'case "$1" in fetch|merge-base|checkout) exit 0;; rev-parse) printf "%s\\n" 1234567890123456789012345678901234567890;; *) exit 42;; esac')
     command('nginx', '[[ "$1" == -t ]] || exit 42')
-    command('docker', 'if [[ "$1" == compose && " $* " == *" config "* ]]; then cat "$QA_TEST_ROOT/compose.json"; else echo "$*" >> "$QA_TEST_ROOT/unexpected-docker"; exit 42; fi')
+    command('docker', 'if [[ "$1" == compose && " $* " == *" config "* ]]; then [[ "$2" == --env-file && "$3" == "$QA_TEST_ROOT/.env" ]] || { echo "Compose must read the QA root environment file" >&2; exit 42; }; cat "$QA_TEST_ROOT/compose.json"; else echo "$*" >> "$QA_TEST_ROOT/unexpected-docker"; exit 42; fi')
     fs.writeFileSync(path.join(root, 'deploy/build-qa-image.sh'), 'echo build-called > "$QA_TEST_ROOT/build-called"; exit 42\n')
     const env = { ...process.env, PATH: `${root}/bin:${process.env.PATH}`, QA_TEST_ROOT: root }
     return { root, env }

@@ -59,6 +59,8 @@ bash deploy/bootstrap-qa.sh
 
 初始化不会复制生产数据库，也不复用生产 AI 服务；QA 助手默认使用独立的 6544 端口，未启动时显示离线。
 
+发布和回滚必须用 `docker compose --env-file "$ROOT/.env" -f "$ROOT/docker/docker-compose.qa.yml"` 指定项目根目录的环境文件。Compose 的服务级 `env_file` 不参与配置文件中 `${NUXT_MONGO_URI}` 的插值。发布脚本会验证并复用已导入、提交及环境标签匹配的 QA 镜像。
+
 ## 校验
 
 ```bash
