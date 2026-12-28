@@ -64,6 +64,8 @@ jobs:
           echo "image_ref=$image_ref" >> "$GITHUB_OUTPUT"
           docker tag "$repository:$GITHUB_SHA" "plankbevelen-blog-qa:${GITHUB_SHA:0:12}"
           docker save "plankbevelen-blog-qa:${GITHUB_SHA:0:12}" -o qa-image.tar
+          python3 deploy/normalize-qa-image.py qa-image.tar qa-image.normalized.tar
+          mv qa-image.normalized.tar qa-image.tar
           ls -lh qa-image.tar
           echo "archive_sha256=$(sha256sum qa-image.tar | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
       - name: Transfer QA image over SSH
@@ -83,7 +85,8 @@ jobs:
           ssh-keyscan -T 15 -p "$SSH_PORT" "$SSH_HOST" > "$ssh_directory/known_hosts"
           options=(-i "$ssh_directory/key" -o BatchMode=yes -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$ssh_directory/known_hosts")
           destination="/var/backups/plankbevelen-qa-images/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          ssh "${options[@]}" -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" "set -eu; command -v rsync; install -d -m 700 '$destination'; df -h '$destination'; if [ ! -f '$destination/qa-image.tar' ] && docker image inspect plankbevelen-blog-qa:current >/dev/null 2>&1; then nice -n 10 docker save plankbevelen-blog-qa:current -o '$destination/qa-image.tar'; fi"
+          ssh "${options[@]}" -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" "set -eu; command -v rsync; install -d -m 700 '$destination'; df -h '$destination'; if [ ! -f '$destination/qa-image.tar' ] && docker image inspect plankbevelen-blog-qa:current >/dev/null 2>&1; then nice -n 10 docker save plankbevelen-blog-qa:current -o '$destination/qa-image.seed.tar'; fi"
+          ssh "${options[@]}" -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" "if [ -f '$destination/qa-image.seed.tar' ]; then nice -n 10 python3 - '$destination/qa-image.seed.tar' '$destination/qa-image.tar' && rm -- '$destination/qa-image.seed.tar'; fi" < deploy/normalize-qa-image.py
           # An uncompressed tar preserves matching bytes from the previous image.
           # Only the isolated transfer archive is updated; running images are untouched.
           export RSYNC_RSH="ssh -i $ssh_directory/key -p $SSH_PORT -o BatchMode=yes -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$ssh_directory/known_hosts"
