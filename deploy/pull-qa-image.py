@@ -54,6 +54,7 @@ def main():
     parser.add_argument('--registry-user')
     parser.add_argument('--archive', type=Path)
     parser.add_argument('--archive-sha256')
+    parser.add_argument('--keep-archive', action='store_true')
     args = parser.parse_args()
     validate_reference(args.image, args.revision)
     if os.geteuid() != 0 or Path.cwd().resolve() != ROOT:
@@ -78,7 +79,8 @@ def main():
         info = json.loads(subprocess.check_output(['docker', 'image', 'inspect', image]))[0]
         version = json.loads((ROOT / 'package.json').read_text())['version']
         validate_image(info, args.revision, version)
-        archive.unlink()
+        if not args.keep_archive:
+            archive.unlink()
         print(f'QA archive image verified: v{version} ({args.revision})')
         return
     if not re.fullmatch(r'[A-Za-z0-9_-]+(?:\[bot\])?', args.registry_user or ''):

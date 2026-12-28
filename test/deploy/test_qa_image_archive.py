@@ -14,6 +14,27 @@ spec.loader.exec_module(archive)
 
 
 class ImageArchiveTests(unittest.TestCase):
+    def test_reuses_normalized_partial_archive_and_keeps_existing_progress(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            previous = root / 'previous'
+            previous.mkdir()
+            data = b'a' * 64 + b'.json' + b'\0' * 31 + b'partial data'
+            (previous / 'qa-image.tar').write_bytes(data)
+            destination = root / 'transfer'
+            archive.seed_transfer(destination, root)
+            self.assertEqual((destination / 'qa-image.tar').read_bytes(), data)
+            (destination / 'qa-image.tar').write_bytes(b'newer progress')
+            archive.seed_transfer(destination, root)
+            self.assertEqual((destination / 'qa-image.tar').read_bytes(), b'newer progress')
+            self.assertEqual((previous / 'qa-image.tar').read_bytes(), data)
+
+    def test_rejects_transfer_directory_outside_qa_root(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with self.assertRaises(ValueError):
+                archive.seed_transfer(root.parent / 'outside', root)
+
     def fixture(self, destination, compressed, invalid=False):
         layer = io.BytesIO()
         with tarfile.open(fileobj=layer, mode='w') as inner:

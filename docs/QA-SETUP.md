@@ -78,11 +78,13 @@ PR 合入 `qa` 后产生的 push 会自动运行 `Deploy QA`：
 
 1. GitHub 构建机执行版本检查、Node 单元测试、Python 部署保护测试和构建。
 2. 构建相同提交的 `linux/amd64` QA 镜像，推送到 `ghcr.io/plankbevelen/plankbevelen-blog-qa`。允许使用公开或私有镜像包，流程不修改包的可见性。
-3. 构建机将镜像导出为 tar，服务器从当前 QA 镜像生成传输基线。两端通过 `normalize-qa-image.py` 将镜像内部压缩层也展开成一致的 Docker 归档格式，核对各层 diff ID，再通过 rsync over SSH 压缩传输有变化的数据。两端需要安装 rsync；不压缩整个 tar 文件，以便复用其中未变化的内容。传输只更新本次任务的 QA 专用文件，服务器先校验构建机返回的 SHA256，再加载镜像并验证 OCI 提交、版本、QA 环境标签及架构，最后启动 QA 应用。服务器不执行构建，也不依赖 GHCR 下载链路；验证成功后删除传输文件。
+3. 构建机将镜像导出为 tar，服务器从当前 QA 镜像生成传输基线。两端通过 `normalize-qa-image.py` 将镜像内部压缩层也展开成一致的 Docker 归档格式，核对各层 diff ID，再通过 rsync over SSH 压缩传输有变化的数据。两端需要安装 rsync；不压缩整个 tar 文件，以便复用其中未变化的内容。传输只更新 QA 专用缓存文件，服务器先校验构建机返回的 SHA256，再加载镜像并验证 OCI 提交、版本、QA 环境标签及架构，最后启动 QA 应用。服务器不执行构建，也不依赖 GHCR 下载链路；缓存保留供下次增量传输复用。
 4. 镜像发布使用短期 `GITHUB_TOKEN` 和 `packages: write`；SSH 传输沿用已有 Secrets，服务器无需接收仓库令牌，不修改生产 Docker 登录配置。`pull-qa-image.py` 仍保留手动使用短期令牌从 GHCR 拉取的备用入口。
 5. 更新前后核对生产容器和 MongoDB 的 ID、启动时间。QA 健康检查失败时恢复原 QA 镜像；重复发布同一提交保留已有 `previous`。
 
 仓库仍只需原有四项 SSH Secrets，不需要新增个人访问令牌、服务器公钥或手工上传镜像。工作流只操作 QA 容器和 QA 专用 Nginx 文件。代码发布不会同步生产数据，也不会清空 QA 数据库、上传目录或重建数据库容器。
+
+增量传输使用 `/var/backups/plankbevelen-qa-images/transfer/qa-image.tar` 作为持久缓存；超时重试保留已有数据，不从零开始。首次启用时可复用旧任务中已展开的完整或部分归档。此缓存只用于字节比对，每次加载前仍校验本次构建的完整 SHA256。工作流按 `deploy-qa` 串行执行，避免并发修改缓存。
 
 回滚时在 Actions 中选择 `Deploy QA`、分支 `qa`，勾选 `rollback`，会直接使用本机 `previous` 镜像，不重新构建或拉取。
 

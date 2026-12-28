@@ -6,8 +6,35 @@ import io
 import json
 from pathlib import Path
 import re
+import shutil
 import sys
 import tarfile
+
+
+def seed_transfer(destination, root=Path('/var/backups/plankbevelen-qa-images')):
+    destination, root = Path(destination), Path(root)
+    if destination.is_symlink() or destination.resolve().parent != root.resolve():
+        raise ValueError('Transfer directory must be directly inside the QA image directory')
+    destination.mkdir(mode=0o700, parents=True, exist_ok=True)
+    target = destination / 'qa-image.tar'
+    if target.is_symlink():
+        raise ValueError('Transfer archive cannot be a symlink')
+    if target.exists():
+        return
+    # A partial archive is only a byte-reuse source. Full SHA256 is checked
+    # after rsync and before Docker loads anything.
+    candidates = sorted(root.glob('*/qa-image.tar'), key=lambda path: path.stat().st_mtime, reverse=True)
+    for candidate in candidates:
+        if candidate.is_symlink() or not candidate.resolve().is_relative_to(root.resolve()):
+            continue
+        with candidate.open('rb') as stream:
+            name = stream.read(100).split(b'\0', 1)[0]
+        if not re.fullmatch(rb'[0-9a-f]{64}\.json', name):
+            continue
+        shutil.copyfile(candidate, target)
+        target.chmod(0o600)
+        print('Reusing normalized QA transfer bytes from ' + candidate.parent.name)
+        return
 
 
 def normalize(source, destination):
@@ -67,4 +94,7 @@ def normalize(source, destination):
 
 
 if __name__ == '__main__':
-    normalize(sys.argv[1], sys.argv[2])
+    if sys.argv[1] == '--seed':
+        seed_transfer(sys.argv[2])
+    else:
+        normalize(sys.argv[1], sys.argv[2])
