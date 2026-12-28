@@ -23,11 +23,17 @@ jobs:
             set -eu
             python3 --version
             command -v rsync || true
+            docker version --format '{{.Server.Version}}'
+            for pid in $(pgrep -x rsync || true); do
+              echo "rsync process $pid"
+              cat "/proc/$pid/io"
+            done
             df -h /tmp /var/backups /var/lib/docker
             free -m
             find /tmp -maxdepth 1 -type f -name '*.tar.gz' -printf '%f %s bytes\n'
             if [ -d /var/backups/plankbevelen-qa-images ]; then
               find /var/backups/plankbevelen-qa-images -maxdepth 2 -type f -printf '%P %s bytes\n'
+              find /var/backups/plankbevelen-qa-images -maxdepth 2 -type f -name '*.tar' -exec sh -c 'echo "Archive header: $1"; head -c 100 "$1" | tr -d "\000"; echo' sh {} \;
             fi
             docker image ls --format '{{.Repository}}:{{.Tag}} {{.Size}}'
             for image in node:22-bookworm-slim plankbevelen-blog-qa:current; do
