@@ -36,7 +36,7 @@ describe('article failure states', () => {
     const failure = Object.assign(new Error('Article failed'), { statusCode: status })
     const createError = (error: object) => Object.assign(new Error(), error)
     const component = loadVue(new URL('../../app/pages/article/[id].vue', import.meta.url), {
-      'vue-router': { useRoute: () => ({ params: { id: '404' } }) },
+      '#imports': { useRoute: () => ({ params: { id: '404' } }) },
       'nuxt/app': { useAsyncData: async () => ({ data: ref(null), error: ref(failure) }), createError, showError: vi.fn(), navigateTo: vi.fn() },
       '@/utils/format': { formatDateTime },
       '@/utils/article-payload': { articleDataKey: (id: string) => id, loadArticle: vi.fn(), prefetchArticle: vi.fn(), readArticleCache: vi.fn() },

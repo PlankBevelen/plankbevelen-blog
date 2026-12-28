@@ -7,12 +7,18 @@ import { SKELETON_MIN_MS, useMinSkeleton } from '../../app/composables/useMinSke
 afterEach(() => vi.unstubAllGlobals())
 const skeleton = loadVue(new URL('../../app/components/base/PageSkeleton.vue', import.meta.url))
 
-async function layout(loading: boolean) {
+async function layout(loading: boolean, hashOnly = false) {
+  vi.stubGlobal('useRouter', () => ({ beforeEach: (guard: Function) => {
+    guard({ path: hashOnly ? '/article/1' : '/article/2', query: {}, hash: '#heading' }, { path: '/article/1', query: {}, hash: '' })
+    return () => {}
+  } }))
+  vi.stubGlobal('useNuxtApp', () => ({ hook: () => () => {} }))
   const useLoadingIndicator = vi.fn(() => ({ isLoading: ref(loading) }))
   const component = loadVue(new URL('../../app/layouts/default.vue', import.meta.url), {
     '#imports': { useLoadingIndicator }, '@/assets/css/public.less': {},
   })
   const app = createSSRApp({ render: () => h(component, null, { default: () => h('p', 'page content') }) })
+  app.directive('image-placeholder', {})
   app.config.globalProperties.$t = (key: string) => key
   app.component('LayoutDefaultHeader', { render: () => h('header') })
   app.component('LayoutDefaultFooter', { render: () => h('footer') })
@@ -37,6 +43,13 @@ describe('public route loading shell', () => {
     expect(html).not.toContain('display:none')
     expect(html).toContain('page content')
     expect(html).toContain('aria-busy="false"')
+  })
+  it('keeps headings visible during hash-only navigation even while the indicator is loading', async () => {
+    const { html } = await layout(true, true)
+    expect(html).not.toContain('role="status"')
+    expect(html).not.toContain('display:none')
+    expect(html).toContain('aria-busy="false"')
+    expect(html).toContain('page content')
   })
 })
 

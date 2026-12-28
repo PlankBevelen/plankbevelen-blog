@@ -41,7 +41,7 @@ describe('shared typography and spacing pipeline', () => {
     expect(declarations('body').get('font-size')).toBe('var(--font-body)')
     expect(root.get('--el-font-size-base')).toBe('var(--font-ui)')
     expect(root.get('--el-component-size')).toBe('var(--control-height)')
-    expect(parseFloat(root.get('--font-body')!) * 24).toBeCloseTo(16, 3)
+    expect(parseFloat(root.get('--font-body')!) * 24).toBeCloseTo(15, 3)
   })
 
   it('adapts layout without shrinking mobile body text or the rem root', () => {

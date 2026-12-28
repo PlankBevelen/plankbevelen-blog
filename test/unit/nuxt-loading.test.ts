@@ -12,6 +12,8 @@ describe('Nuxt loading integration', () => {
     vi.useFakeTimers()
     vi.stubGlobal('requestAnimationFrame', () => 1)
     vi.stubGlobal('cancelAnimationFrame', () => {})
+    vi.stubGlobal('useRouter', () => ({ beforeEach: () => () => {} }))
+    vi.stubGlobal('useNuxtApp', () => ({ hook: () => () => {} }))
     const hooks = new Map<string, () => void>()
     const nuxtApp: any = { isHydrating: false, hook(name: string, handler: () => void) {
       hooks.set(name, handler)
@@ -33,6 +35,7 @@ describe('Nuxt loading integration', () => {
       '#imports': imports, '@/assets/css/public.less': {},
     })
     const app = vue.createSSRApp(layout)
+    app.directive('image-placeholder', {})
     for (const name of ['LayoutDefaultHeader', 'LayoutDefaultFooter', 'ClientOnly', 'BasePageSkeleton']) {
       app.component(name, { render: () => null })
     }
