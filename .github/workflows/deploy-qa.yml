@@ -26,12 +26,13 @@ jobs:
     needs: [validate]
     if: inputs.rollback != true
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     permissions:
       contents: read
       packages: write
     outputs:
       image_ref: ${{ steps.publish.outputs.image_ref }}
+      archive_sha256: ${{ steps.publish.outputs.archive_sha256 }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -61,6 +62,19 @@ jobs:
           image_ref=$(docker image inspect --format '{{index .RepoDigests 0}}' "$repository:$GITHUB_SHA")
           case "$image_ref" in "$repository"@sha256:*) ;; *) exit 1;; esac
           echo "image_ref=$image_ref" >> "$GITHUB_OUTPUT"
+          docker tag "$repository:$GITHUB_SHA" "plankbevelen-blog-qa:${GITHUB_SHA:0:12}"
+          docker save "plankbevelen-blog-qa:${GITHUB_SHA:0:12}" | gzip -1 > qa-image.tar.gz
+          echo "archive_sha256=$(sha256sum qa-image.tar.gz | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+      - name: Transfer QA image over SSH
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          source: qa-image.tar.gz
+          target: /var/backups/plankbevelen-qa-images/${{ github.run_id }}-${{ github.run_attempt }}
+          command_timeout: 15m
   deploy:
     needs: [validate, image]
     if: ${{ always() && !cancelled() && (inputs.rollback == true || (needs.validate.result == 'success' && needs.image.result == 'success')) }}
@@ -70,9 +84,9 @@ jobs:
       - name: Deploy QA over SSH
         uses: appleboy/ssh-action@v1.2.2
         env:
-          QA_REGISTRY_TOKEN: ${{ github.token }}
           QA_IMAGE_REF: ${{ needs.image.outputs.image_ref }}
-          QA_REGISTRY_USER: ${{ github.actor }}
+          QA_IMAGE_ARCHIVE: /var/backups/plankbevelen-qa-images/${{ github.run_id }}-${{ github.run_attempt }}/qa-image.tar.gz
+          QA_ARCHIVE_SHA256: ${{ needs.image.outputs.archive_sha256 }}
           QA_REVISION: ${{ github.sha }}
           QA_REF: ${{ github.ref }}
           QA_ROLLBACK: ${{ inputs.rollback }}
@@ -81,7 +95,7 @@ jobs:
           port: ${{ secrets.SSH_PORT }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
-          envs: QA_REGISTRY_TOKEN,QA_IMAGE_REF,QA_REGISTRY_USER,QA_REVISION,QA_REF,QA_ROLLBACK
+          envs: QA_IMAGE_REF,QA_IMAGE_ARCHIVE,QA_ARCHIVE_SHA256,QA_REVISION,QA_REF,QA_ROLLBACK
           command_timeout: 20m
           script: |
             set -euo pipefail
@@ -102,7 +116,6 @@ jobs:
             }
             trap verify_production EXIT
             if [ "$QA_ROLLBACK" = true ]; then
-              unset QA_REGISTRY_TOKEN
               bash deploy/rollback-qa.sh
             else
               timeout 90 git fetch origin qa
@@ -110,7 +123,6 @@ jobs:
               git checkout -B qa "$QA_REVISION"
               nice -n 10 python3 deploy/pull-qa-image.py \
                 --image "$QA_IMAGE_REF" --revision "$QA_REVISION" \
-                --registry-user "$QA_REGISTRY_USER"
-              unset QA_REGISTRY_TOKEN
+                --archive "$QA_IMAGE_ARCHIVE" --archive-sha256 "$QA_ARCHIVE_SHA256"
               QA_SKIP_BUILD=1 bash deploy/release-qa.sh "$QA_REVISION"
             fi

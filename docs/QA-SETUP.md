@@ -78,8 +78,8 @@ PR 合入 `qa` 后产生的 push 会自动运行 `Deploy QA`：
 
 1. GitHub 构建机执行版本检查、Node 单元测试、Python 部署保护测试和构建。
 2. 构建相同提交的 `linux/amd64` QA 镜像，推送到 `ghcr.io/plankbevelen/plankbevelen-blog-qa`。允许使用公开或私有镜像包，流程不修改包的可见性。
-3. 服务器只拉取本次构建返回的不可变 digest，验证 OCI 提交、版本、QA 环境标签及架构，再启动 QA 应用；服务器不执行构建。
-4. 使用短期 `GITHUB_TOKEN`，只给镜像构建任务 `packages: write`，部署任务仅 `packages: read`。服务器凭据写在私有临时 Docker 配置目录，任务结束后清除，不修改生产 Docker 登录配置。
+3. 构建机将镜像导出为压缩包，通过 SSH 传到 QA 专用目录。服务器先校验构建机返回的 SHA256，再加载镜像并验证 OCI 提交、版本、QA 环境标签及架构，最后启动 QA 应用；服务器不执行构建，也不依赖 GHCR 下载链路。验证成功后删除压缩包。
+4. 镜像发布使用短期 `GITHUB_TOKEN` 和 `packages: write`；SSH 传输沿用已有 Secrets，服务器无需接收仓库令牌，不修改生产 Docker 登录配置。`pull-qa-image.py` 仍保留手动使用短期令牌从 GHCR 拉取的备用入口。
 5. 更新前后核对生产容器和 MongoDB 的 ID、启动时间。QA 健康检查失败时恢复原 QA 镜像；重复发布同一提交保留已有 `previous`。
 
 仓库仍只需原有四项 SSH Secrets，不需要新增个人访问令牌、服务器公钥或手工上传镜像。工作流只操作 QA 容器和 QA 专用 Nginx 文件。代码发布不会同步生产数据，也不会清空 QA 数据库、上传目录或重建数据库容器。

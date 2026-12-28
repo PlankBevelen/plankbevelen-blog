@@ -1,7 +1,9 @@
 import copy
+import hashlib
 import importlib.util
 from pathlib import Path
 import unittest
+import tempfile
 
 spec = importlib.util.spec_from_file_location('qa_registry', Path(__file__).resolve().parents[2] / 'deploy/pull-qa-image.py')
 registry = importlib.util.module_from_spec(spec)
@@ -9,6 +11,19 @@ spec.loader.exec_module(registry)
 
 
 class RegistryGuardTests(unittest.TestCase):
+    def test_archive_checksum_rejects_corrupt_or_missing_checksum(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory) / 'qa-image.tar.gz'
+            archive.write_bytes(b'verified QA archive')
+            checksum = hashlib.sha256(archive.read_bytes()).hexdigest()
+            registry.validate_archive(archive, checksum)
+            for invalid in ['', 'not-a-checksum', 'a' * 64]:
+                with self.subTest(checksum=invalid), self.assertRaises(ValueError):
+                    registry.validate_archive(archive, invalid)
+            archive.write_bytes(b'interrupted transfer')
+            with self.assertRaises(ValueError):
+                registry.validate_archive(archive, checksum)
+
     def test_accepts_only_immutable_qa_digest(self):
         registry.validate_reference(registry.REGISTRY_REPOSITORY + '@sha256:' + 'a' * 64, 'b' * 40)
 

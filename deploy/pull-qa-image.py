@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Pull a verified QA image using a short-lived CI token."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -13,6 +14,18 @@ import tempfile
 ROOT = Path('/var/www/plankbevelen-blog-qa')
 REGISTRY_REPOSITORY = 'ghcr.io/plankbevelen/plankbevelen-blog-qa'
 PRIVATE_CONFIG = Path('/var/backups/plankbevelen-qa-registry')
+ARCHIVE_ROOT = Path('/var/backups/plankbevelen-qa-images')
+
+
+def validate_archive(archive, checksum):
+    if not re.fullmatch(r'[0-9a-f]{64}', checksum):
+        raise ValueError('Missing QA archive SHA256')
+    with archive.open('rb') as stream:
+        digest = hashlib.sha256()
+        for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+            digest.update(chunk)
+    if digest.hexdigest() != checksum:
+        raise ValueError('QA archive checksum mismatch; running containers were not changed')
 
 
 def validate_reference(reference, revision):
@@ -38,26 +51,41 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--image', required=True)
     parser.add_argument('--revision', required=True)
-    parser.add_argument('--registry-user', required=True)
+    parser.add_argument('--registry-user')
+    parser.add_argument('--archive', type=Path)
+    parser.add_argument('--archive-sha256')
     args = parser.parse_args()
     validate_reference(args.image, args.revision)
-    if not re.fullmatch(r'[A-Za-z0-9_-]+(?:\[bot\])?', args.registry_user):
-        raise ValueError('Invalid registry account')
     if os.geteuid() != 0 or Path.cwd().resolve() != ROOT:
         raise ValueError('Run from the isolated QA checkout as root')
     actual = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
     if actual != args.revision:
         raise ValueError('QA checkout does not match the built revision')
     subprocess.run(['git', 'merge-base', '--is-ancestor', args.revision, 'origin/qa'], check=True)
-    token = os.environ.pop('QA_REGISTRY_TOKEN', '')
-    if not token or any(ord(char) < 32 for char in token):
-        raise ValueError('Missing short-lived registry credential')
     memory = dict(line.split(':', 1) for line in Path('/proc/meminfo').read_text().splitlines())
     if int(memory['MemAvailable'].split()[0]) < 1048576:
         raise ValueError('At least 1GiB available memory is required before pulling QA')
     docker_root = subprocess.check_output(['docker', 'info', '--format', '{{.DockerRootDir}}'], text=True).strip()
     if shutil.disk_usage(docker_root).free < 5 * 1024 ** 3:
         raise ValueError('At least 5GiB free Docker disk space is required')
+    if args.archive:
+        archive = args.archive.resolve(strict=True)
+        if not archive.is_relative_to(ARCHIVE_ROOT) or args.archive.is_symlink():
+            raise ValueError('QA archive must be inside the isolated image directory')
+        validate_archive(archive, args.archive_sha256 or '')
+        subprocess.run(['docker', 'load', '--input', str(archive)], check=True, timeout=300)
+        image = 'plankbevelen-blog-qa:' + args.revision[:12]
+        info = json.loads(subprocess.check_output(['docker', 'image', 'inspect', image]))[0]
+        version = json.loads((ROOT / 'package.json').read_text())['version']
+        validate_image(info, args.revision, version)
+        archive.unlink()
+        print(f'QA archive image verified: v{version} ({args.revision})')
+        return
+    if not re.fullmatch(r'[A-Za-z0-9_-]+(?:\[bot\])?', args.registry_user or ''):
+        raise ValueError('Invalid registry account')
+    token = os.environ.pop('QA_REGISTRY_TOKEN', '')
+    if not token or any(ord(char) < 32 for char in token):
+        raise ValueError('Missing short-lived registry credential')
     os.umask(0o077)
     PRIVATE_CONFIG.mkdir(parents=True, mode=0o700, exist_ok=True)
     if PRIVATE_CONFIG.is_symlink():
