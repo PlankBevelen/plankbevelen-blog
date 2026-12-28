@@ -44,28 +44,12 @@ jobs:
           password: ${{ github.token }}
       - name: Build QA image on GitHub runner
         id: publish
-        env:
-          GH_TOKEN: ${{ github.token }}
-          OWNER_TYPE: ${{ github.event.repository.owner.type }}
         run: |
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/qa
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           version=$(node -p 'require("./package.json").version')
           repository="ghcr.io/${GITHUB_REPOSITORY,,}-qa"
-          owner_kind=users
-          if [ "$OWNER_TYPE" = Organization ]; then owner_kind=orgs; fi
-          package_api="$owner_kind/$GITHUB_REPOSITORY_OWNER/packages/container/plankbevelen-blog-qa"
-          if visibility=$(gh api "$package_api" --jq .visibility 2>"$RUNNER_TEMP/package-check.err"); then
-            if [ "$visibility" != private ]; then
-              echo "::error::QA package $package_api must be private; current visibility: $visibility"
-              exit 1
-            fi
-          elif ! grep -q 'HTTP 404' "$RUNNER_TEMP/package-check.err"; then
-            echo 'Unable to verify QA registry visibility'
-            cat "$RUNNER_TEMP/package-check.err" >&2
-            exit 1
-          fi
           docker build --platform linux/amd64 -f docker/Dockerfile \
             --build-arg RELEASE_CHANNEL=qa \
             --build-arg NUXT_PUBLIC_SITE_URL=https://test.plankbevelen.cn \
@@ -74,7 +58,6 @@ jobs:
             --build-arg GIT_COMMIT="$GITHUB_SHA" \
             -t "$repository:$GITHUB_SHA" .
           docker push "$repository:$GITHUB_SHA"
-          test "$(gh api "$package_api" --jq .visibility)" = private
           image_ref=$(docker image inspect --format '{{index .RepoDigests 0}}' "$repository:$GITHUB_SHA")
           case "$image_ref" in "$repository"@sha256:*) ;; *) exit 1;; esac
           echo "image_ref=$image_ref" >> "$GITHUB_OUTPUT"

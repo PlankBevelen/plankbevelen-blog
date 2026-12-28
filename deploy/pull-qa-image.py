@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pull a verified private QA image using a short-lived CI token."""
+"""Pull a verified QA image using a short-lived CI token."""
 import argparse
 import json
 import os
