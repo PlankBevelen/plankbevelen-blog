@@ -1,0 +1,37 @@
+name: QA Transfer Diagnostics
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/qa-auto-deploy']
+    paths: ['.github/workflows/qa-transfer-diagnostics.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Inspect QA transfer resources
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          command_timeout: 2m
+          script: |
+            set -eu
+            python3 --version
+            df -h /tmp /var/backups /var/lib/docker
+            free -m
+            find /tmp -maxdepth 1 -type f -name '*.tar.gz' -printf '%f %s bytes\n'
+            if [ -d /var/backups/plankbevelen-qa-images ]; then
+              find /var/backups/plankbevelen-qa-images -maxdepth 2 -type f -printf '%P %s bytes\n'
+            fi
+            docker image ls --format '{{.Repository}}:{{.Tag}} {{.Size}}'
+            for image in node:22-bookworm-slim plankbevelen-blog-qa:current; do
+              docker image inspect --format '{{.Id}} {{json .RootFS.Layers}}' "$image" 2>/dev/null || true
+            done
