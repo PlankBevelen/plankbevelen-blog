@@ -63,11 +63,11 @@ jobs:
           case "$image_ref" in "$repository"@sha256:*) ;; *) exit 1;; esac
           echo "image_ref=$image_ref" >> "$GITHUB_OUTPUT"
           docker tag "$repository:$GITHUB_SHA" "plankbevelen-blog-qa:${GITHUB_SHA:0:12}"
-          docker save "plankbevelen-blog-qa:${GITHUB_SHA:0:12}" | gzip -9 > qa-image.tar.gz
-          ls -lh qa-image.tar.gz
-          echo "archive_sha256=$(sha256sum qa-image.tar.gz | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+          docker save "plankbevelen-blog-qa:${GITHUB_SHA:0:12}" -o qa-image.tar
+          ls -lh qa-image.tar
+          echo "archive_sha256=$(sha256sum qa-image.tar | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
       - name: Transfer QA image over SSH
-        timeout-minutes: 12
+        timeout-minutes: 22
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_PORT: ${{ secrets.SSH_PORT }}
@@ -83,8 +83,11 @@ jobs:
           ssh-keyscan -T 15 -p "$SSH_PORT" "$SSH_HOST" > "$ssh_directory/known_hosts"
           options=(-i "$ssh_directory/key" -o BatchMode=yes -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$ssh_directory/known_hosts")
           destination="/var/backups/plankbevelen-qa-images/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          ssh "${options[@]}" -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" "install -d -m 700 '$destination'; df -h '$destination'"
-          timeout 600 scp -v "${options[@]}" -P "$SSH_PORT" qa-image.tar.gz "$SSH_USER@$SSH_HOST:$destination/qa-image.tar.gz"
+          ssh "${options[@]}" -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" "set -eu; command -v rsync; install -d -m 700 '$destination'; df -h '$destination'; if [ ! -f '$destination/qa-image.tar' ] && docker image inspect plankbevelen-blog-qa:current >/dev/null 2>&1; then nice -n 10 docker save plankbevelen-blog-qa:current -o '$destination/qa-image.tar'; fi"
+          # An uncompressed tar preserves matching bytes from the previous image.
+          # Only the isolated transfer archive is updated; running images are untouched.
+          export RSYNC_RSH="ssh -i $ssh_directory/key -p $SSH_PORT -o BatchMode=yes -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$ssh_directory/known_hosts"
+          timeout 1200 rsync -cz --inplace --info=progress2 --stats --timeout=90 qa-image.tar "$SSH_USER@$SSH_HOST:$destination/qa-image.tar"
   deploy:
     needs: [validate, image]
     if: ${{ always() && !cancelled() && (inputs.rollback == true || (needs.validate.result == 'success' && needs.image.result == 'success')) }}
@@ -95,7 +98,7 @@ jobs:
         uses: appleboy/ssh-action@v1.2.2
         env:
           QA_IMAGE_REF: ${{ needs.image.outputs.image_ref }}
-          QA_IMAGE_ARCHIVE: /var/backups/plankbevelen-qa-images/${{ github.run_id }}-${{ github.run_attempt }}/qa-image.tar.gz
+          QA_IMAGE_ARCHIVE: /var/backups/plankbevelen-qa-images/${{ github.run_id }}-${{ github.run_attempt }}/qa-image.tar
           QA_ARCHIVE_SHA256: ${{ needs.image.outputs.archive_sha256 }}
           QA_REVISION: ${{ github.sha }}
           QA_REF: ${{ github.ref }}
