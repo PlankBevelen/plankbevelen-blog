@@ -57,9 +57,13 @@ jobs:
           if [ "$OWNER_TYPE" = Organization ]; then owner_kind=orgs; fi
           package_api="$owner_kind/$GITHUB_REPOSITORY_OWNER/packages/container/plankbevelen-blog-qa"
           if visibility=$(gh api "$package_api" --jq .visibility 2>"$RUNNER_TEMP/package-check.err"); then
-            test "$visibility" = private
+            if [ "$visibility" != private ]; then
+              echo "::error::QA package $package_api must be private; current visibility: $visibility"
+              exit 1
+            fi
           elif ! grep -q 'HTTP 404' "$RUNNER_TEMP/package-check.err"; then
             echo 'Unable to verify QA registry visibility'
+            cat "$RUNNER_TEMP/package-check.err" >&2
             exit 1
           fi
           docker build --platform linux/amd64 -f docker/Dockerfile \
