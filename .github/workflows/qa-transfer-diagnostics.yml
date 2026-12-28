@@ -22,6 +22,7 @@ jobs:
           script: |
             set -eu
             python3 --version
+            command -v rsync || true
             df -h /tmp /var/backups /var/lib/docker
             free -m
             find /tmp -maxdepth 1 -type f -name '*.tar.gz' -printf '%f %s bytes\n'
