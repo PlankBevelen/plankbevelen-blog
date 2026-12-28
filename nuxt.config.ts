@@ -4,8 +4,8 @@ import packageInfo from './package.json'
 export default defineNuxtConfig({
   compatibilityDate: '2025-09-15',
   devtools: { enabled: process.env.NODE_ENV === 'development' },
-  css: ['@/assets/css/tailwind.css', '@/assets/css/variables.less', '@/assets/css/theme.less', '@/assets/css/reset.less', '@/assets/css/element-plus.less', '@/assets/css/components.less', '@/assets/css/admin.less'],
-  modules: ['@pinia/nuxt', '@nuxt/image', '@nuxtjs/seo', '@element-plus/nuxt', '@nuxtjs/i18n', '@nuxtjs/tailwindcss'],
+  css: ['@/assets/css/tailwind.css', '@/assets/css/variables.less', '@/assets/css/theme.less', '@/assets/css/design-system.less', '@/assets/css/reset.less', '@/assets/css/element-plus.less', '@/assets/css/components.less', '@/assets/css/admin.less'],
+  modules: ['@pinia/nuxt', '@nuxt/image', '@nuxtjs/seo', '@element-plus/nuxt', '@nuxtjs/i18n', '@nuxtjs/tailwindcss', './modules/router-types'],
   ssr: true,
   // i18n 
   i18n: {

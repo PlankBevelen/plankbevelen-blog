@@ -241,8 +241,8 @@ onBeforeUnmount(() => {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #fff;
-    font-size: 12px;
+    color: var(--on-primary-color);
+    font-size: var(--font-caption);
   }
 }
 

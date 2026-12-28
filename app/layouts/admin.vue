@@ -58,7 +58,7 @@ const navTitle = computed(() => navTitleMap[route.path] || '管理后台')
 .admin-content {
   flex: 1;
   overflow-y: auto;
-  padding: @space-2xl @space-3xl;
+  padding: var(--card-padding);
   scrollbar-width: thin;
   scrollbar-color: var(--border-color) transparent;
   background-color: var(--bg-color);

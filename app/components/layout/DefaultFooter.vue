@@ -22,17 +22,17 @@ function leaveError(event: MouseEvent, path: string) {
 </script>
 
 <style lang="less" scoped>
-.footer { background: var(--surface-color); padding: 40px 0 28px; color: var(--mute-color); }
-.footer-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-bottom: 28px; }
-.footer-name { font-size: 16px; font-weight: 600; color: var(--text-color); text-decoration: none; letter-spacing: -.5px; }
-.footer-top p { font-size: 12px; }
-.footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 22px; border-top: 1px solid var(--border-color); font-size: 11px; }
-.footer-links { display: flex; flex-wrap: wrap; gap: 20px; }
+.footer { background: var(--surface-color); padding: var(--space-8) 0 var(--space-6); color: var(--mute-color); line-height: var(--line-height-ui); }
+.footer-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding-bottom: var(--space-6); }
+.footer-name { font-size: var(--font-body); font-weight: 600; color: var(--text-color); text-decoration: none; letter-spacing: -.5px; }
+.footer-top p { font-size: var(--font-caption); }
+.footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding-top: var(--space-6); border-top: 1px solid var(--border-color); font-size: var(--font-caption); }
+.footer-links { display: flex; flex-wrap: wrap; gap: var(--space-5); }
 .footer-links a { color: var(--mute-color); text-decoration: none; }
 .footer-links a:hover { color: var(--text-color); }
 @media (max-width: 768px) {
-  .footer { padding-top: 32px; }
-  .footer-top, .footer-bottom { flex-direction: column; align-items: flex-start; gap: 16px; }
-  .footer-links { gap: 16px; }
+  .footer { padding-top: var(--space-8); }
+  .footer-top, .footer-bottom { flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+  .footer-links { gap: var(--space-4); }
 }
 </style>

@@ -1,39 +1,32 @@
 <template>
   <BaseCard class="article-desc" tag="article" @pointerenter="warmArticle">
+    <div class="meta">
+      <span class="category">{{ article.category }}</span>
+      <span v-if="article.pinned" class="pin-mark">{{ $t('pages.article.pinned') }}</span>
+      <time :datetime="article.createTime">{{ formatDate(article.createTime) }}</time>
+    </div>
     <h2 class="title-wrapper">
       <NuxtLink :to="localePath('/article/' + article.id)" class="title">
-        <span v-if="article.pinned" class="pin-mark">{{ $t('pages.article.pinned') }}</span>
         {{ article.title }}
       </NuxtLink>
     </h2>
-    <div class="meta">
-      <span class="meta-item category">{{ article.category }}</span>
-      <span class="meta-item">
-        <BaseIcon name="calendar" />{{ formatDateTime(article.createTime) }}
-      </span>
-      <span class="meta-item">
-        <BaseIcon name="clock" />{{ formatDateTime(article.updateTime) }}
-      </span>
-      <template v-if="(article.tags || []).length">
-        <span class="meta-item meta-tag-icon"><BaseIcon name="tag" /></span>
-        <span v-for="tag in article.tags" :key="tag" class="meta-item">{{ tag }}</span>
-      </template>
-    </div>
-    <div class="content">
-      <div v-if="article.html" class="markdown-body preview" v-html="article.html"></div>
-      <p v-else-if="article.excerpt" class="excerpt">{{ article.excerpt }}</p>
-      <div class="ops">
-        <NuxtLink :to="localePath('/article/' + article.id)">
-          <el-button type="primary" link size="small">{{ $t('pages.article.read') }}</el-button>
-        </NuxtLink>
+    <p v-if="summary" class="excerpt">{{ summary }}</p>
+    <div class="article-card-footer">
+      <div class="tags">
+        <span v-for="tag in (article.tags || []).slice(0, 2)" :key="tag">{{ tag }}</span>
       </div>
+      <NuxtLink class="read-link" :to="localePath('/article/' + article.id)">
+        {{ $t('pages.article.read') }}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" /></svg>
+      </NuxtLink>
     </div>
   </BaseCard>
 </template>
 
 <script lang="ts" setup>
 import type { Article } from '@/types/data/article'
-import { formatDateTime } from '@/utils/format'
+import { computed } from 'vue'
+import { formatDate } from '@/utils/format'
 import { prefetchArticle } from '@/utils/article-payload'
 
 const localePath = useLocalePath()
@@ -45,6 +38,8 @@ const props = defineProps({
   },
 })
 
+const summary = computed(() => String(props.article.excerpt || '').replace(/\s+/g, ' ').trim())
+
 function warmArticle() {
   const articleId = String(props.article?.id || '')
   if (articleId) void prefetchArticle(articleId)
@@ -52,83 +47,57 @@ function warmArticle() {
 </script>
 
 <style scoped lang="less">
-.article-desc {
-  line-height: normal;
-  height: auto;
-
-  .title-wrapper {
-    margin: 0;
-    margin-bottom: @space-lg;
-    line-height: normal;
-  }
-
-  .title {
-    font-size: @font-size-xxl;
-    font-weight: 500;
-    color: var(--primary-color);
-    cursor: pointer;
-    text-decoration: none;
-    line-height: normal;
-    display: block;
-    .pin-mark {
-      display: inline-block;
-      margin-right: @space-xs;
-      padding: 0 @space-2xs;
-      border: 1px solid var(--primary-color);
-      border-radius: @small-border-radius;
-      color: var(--primary-color);
-      font-size: @font-size-xs;
-      font-weight: 500;
-      line-height: 1.6;
-      vertical-align: 2px;
-    }
-    &:hover {
-      color: var(--primary-hover-color);
-    }
-  }
-
-  .meta {
-    color: var(--tertiary-color);
-    font-size: @font-size-xs;
-    line-height: 1.9;
-    margin-bottom: @space-lg;
-
-    .meta-item {
-      display: inline-flex;
-      align-items: center;
-      vertical-align: middle;
-      gap: @space-2xs;
-      white-space: nowrap;
-      margin-right: @space-base;
-    }
-
-    .meta-tag-icon {
-      margin-right: @space-2xs;
-    }
-  }
-
-  .content {
-    display: flex;
-    flex-direction: column;
-    gap: @space-base;
-  }
+.article-desc.card {
+  border: 0;
+  border-bottom: 1px solid var(--border-color);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  &:last-child { border-bottom: 0; }
+  :deep(.card-content) { padding: var(--space-8) 0; }
 }
-
-.excerpt {
-  margin: 0;
-  font-size: @font-size-sm;
-  line-height: 1.75;
-  color: var(--secondary-color);
-}
-
-.ops {
+.meta {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: @space-2xs;
-
-  a {
-    display: inline-flex;
-  }
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+  font-size: var(--font-caption);
+  line-height: var(--line-height-ui);
+  color: var(--secondary-color);
+  time { margin-left: auto; white-space: nowrap; }
 }
+.category { font-weight: 500; color: var(--secondary-color); }
+.pin-mark { padding: 2px var(--space-2); border-radius: 4px; background: var(--surface-color); color: var(--secondary-color); }
+.title-wrapper { margin: 0 0 var(--space-3); }
+.title {
+  display: inline;
+  font-size: var(--font-article-card-title);
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-color);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  &:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
+}
+.excerpt {
+  margin: 0;
+  font-size: var(--font-body);
+  line-height: 1.7;
+  color: var(--secondary-color);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.article-card-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
+.tags { display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: var(--font-caption); line-height: var(--line-height-ui); color: var(--mute-color); }
+.tags span { padding: var(--space-1) var(--space-2); border-radius: 6px; background: var(--surface-color); }
+.read-link { display: inline-flex; align-items: center; min-height: 32px; gap: var(--space-2); font-size: var(--font-ui); line-height: var(--line-height-ui); color: var(--text-color); font-weight: 500; text-decoration: none; }
+.read-link svg { transition: transform 0.15s; }
+.read-link:hover svg { transform: translateX(3px); }
+@media (prefers-reduced-motion: reduce) { .read-link svg { transition: none; } }
+@media (max-width: @screen-md) { .read-link { min-height: var(--control-height); } }
 </style>

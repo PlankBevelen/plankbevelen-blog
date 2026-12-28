@@ -4,6 +4,7 @@ export type ArticleNavLink = {
 }
 
 export type ArticleTocItem = {
+  id: string
   level: number
   title: string
 }

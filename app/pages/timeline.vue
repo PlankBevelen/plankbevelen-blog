@@ -67,8 +67,8 @@ useHead(() => ({
   padding-top: @header-height;
 
   .container {
-    padding-top: @space-5xl;
-    padding-bottom: @space-5xl;
+    padding-top: var(--layout-page-padding);
+    padding-bottom: var(--layout-page-padding);
   }
 }
 </style>

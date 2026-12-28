@@ -25,7 +25,8 @@ defineProps<{
   align-items: flex-start;
   justify-content: space-between;
   gap: @space-2xl;
-  margin-bottom: @space-2xl;
+  margin-bottom: var(--space-6);
+  flex-wrap: wrap;
 }
 
 .admin-page-header__copy {
@@ -34,16 +35,16 @@ defineProps<{
 
 .admin-page-header__title {
   margin: 0;
-  font-size: @font-size-xl;
+  font-size: var(--font-section-title);
   font-weight: 600;
-  line-height: 1.3;
+  line-height: var(--line-height-heading);
   color: var(--text-color);
 }
 
 .admin-page-header__desc {
   margin: @space-2xs 0 0;
   font-size: @font-size-sm;
-  line-height: 1.6;
+  line-height: var(--line-height-ui);
   color: var(--secondary-color);
   max-width: 40rem;
 }

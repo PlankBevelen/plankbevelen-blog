@@ -11,6 +11,10 @@ export function useMinSkeleton(
   loading: MaybeRefOrGetter<boolean>,
   minMs: MaybeRefOrGetter<number> = SKELETON_MIN_MS
 ) {
+  // SSR must render the final data state, without a browser-only hold timer.
+  if (import.meta.server) {
+    return { showSkeleton: computed(() => Boolean(toValue(loading))) }
+  }
   const showSkeleton = ref(false)
   let shownAt = 0
   let hideTimer: ReturnType<typeof setTimeout> | null = null

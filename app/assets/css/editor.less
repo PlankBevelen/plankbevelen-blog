@@ -1,0 +1,124 @@
+// Editor chrome and source text have a different density from rendered prose.
+:root .md-editor,
+:root .md-editor-modal-container {
+  font-family: var(--font-family-ui);
+  font-size: var(--font-ui);
+  line-height: var(--line-height-ui);
+}
+:root .md-editor {
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--card-color);
+}
+:root .md-editor.md-editor-previewOnly { border: 0; border-radius: 0; background: transparent; overflow: visible; }
+:root .md-editor-toolbar-wrapper {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border-color);
+  background: var(--card-color);
+}
+:root .md-editor-toolbar { gap: var(--space-1); }
+:root .md-editor-toolbar-item {
+  min-width: 32px;
+  height: 32px;
+  padding: var(--space-1);
+  border-radius: 6px;
+  color: var(--secondary-color);
+  transition: color 0.15s, background-color 0.15s;
+}
+:root .md-editor-toolbar-item:hover,
+:root .md-editor-toolbar-item-active { color: var(--text-color); background: var(--surface-color); }
+:root .md-editor-input-wrapper { background: var(--surface-color); }
+:root .md-editor-preview-wrapper { background: var(--card-color); }
+:root .md-editor .cm-editor { font-size: var(--font-source); background: transparent; }
+:root .md-editor .cm-editor .cm-scroller {
+  font-family: var(--font-family-code);
+  line-height: var(--line-height-source);
+}
+:root .md-editor .cm-editor .cm-content[contenteditable="true"] {
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--editor-content-padding);
+  min-height: 100%;
+  caret-color: var(--text-color);
+}
+:root .md-editor .cm-editor .cm-line { padding: 0; line-height: inherit; letter-spacing: normal; }
+:root .md-editor .cm-activeLine { background: color-mix(in srgb, var(--text-color) 3%, transparent); }
+:root .md-editor .cm-cursor { border-left-color: var(--text-color); }
+:root .md-editor .cm-selectionBackground { background: color-mix(in srgb, var(--text-color) 12%, transparent); }
+:root .md-editor .cm-search :is(.cm-textfield, .cm-button) {
+  min-height: var(--el-component-size-small);
+  padding: var(--space-1) var(--space-2);
+  border-radius: 6px;
+  font-family: var(--font-family-ui);
+  font-size: var(--font-ui);
+  line-height: var(--line-height-ui);
+}
+:root .md-editor .cm-tooltip {
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-family: var(--font-family-ui);
+  font-size: var(--font-ui);
+  line-height: var(--line-height-ui);
+}
+:root .md-editor-footer {
+  height: auto;
+  min-height: 36px;
+  align-items: center;
+  padding: var(--space-1) var(--space-3);
+  border-top: 1px solid var(--border-color);
+  background: var(--card-color);
+  color: var(--secondary-color);
+}
+:root .md-editor-footer-item { height: auto; padding: 0; }
+:root .md-editor-footer-label { line-height: var(--line-height-ui); }
+:root .md-editor-footer,
+:root .md-editor-menu-item,
+:root .md-editor-toolbar-item-name { font-size: var(--font-caption); line-height: var(--line-height-ui); }
+:root .md-editor-catalog-editor { font-size: var(--font-ui); background: var(--card-color); border-color: var(--border-color); }
+:root .md-editor-catalog-link span { line-height: var(--line-height-ui); }
+:root .md-editor-modal {
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100vw - 40px);
+  max-height: calc(100dvh - 48px);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--card-color);
+  box-shadow: 0 16px 48px var(--shadow-color);
+}
+:root .md-editor-modal-header { flex-shrink: 0; padding: var(--space-5) var(--space-6); font-size: var(--font-lead); line-height: 1.4; font-weight: 600; }
+:root .md-editor-modal-body { height: auto; min-height: 0; flex: 1 1 auto; overflow: auto; padding: var(--space-6); }
+:root .md-editor-modal-body,
+:root .md-editor-label,
+:root .md-editor-input,
+:root .md-editor-btn { font-size: var(--font-ui); line-height: var(--line-height-ui); }
+:root .md-editor-input,
+:root .md-editor-btn { min-height: var(--control-height); border-radius: 8px; }
+:root .md-editor-input { padding: var(--space-2) var(--space-3); }
+:root .md-editor-btn { padding: var(--space-2) var(--space-4); }
+:root .md-editor-input:focus-visible,
+:root .md-editor-btn:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 3px; }
+@media (min-width: 769px) {
+  :root .md-editor-toolbar { align-items: flex-start; }
+  :root .md-editor-toolbar-left { flex: 1 1 auto; min-width: 0; flex-wrap: wrap; }
+  :root .md-editor-toolbar-right { flex: 0 0 auto; }
+}
+@media (max-width: @screen-md) {
+  :root .md-editor .md-editor-content-wrapper { flex-direction: column; width: 100%; min-height: 0; }
+  :root .md-editor .md-editor-content-wrapper > .md-editor-custom-scrollbar {
+    width: 100% !important;
+    height: auto;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  :root .md-editor :is(.md-editor-input-wrapper, .md-editor-preview-wrapper) { width: 100%; height: 100%; min-height: 0; }
+  :root .md-editor .md-editor-preview-wrapper { border-top: 1px solid var(--border-color); }
+  :root .md-editor .md-editor-resize-operate { display: none !important; }
+  :root .md-editor-toolbar-item { min-width: 40px; height: 40px; }
+  :root .md-editor-toolbar-wrapper { scrollbar-width: thin; scrollbar-color: var(--border-color) transparent; }
+  :root .md-editor-toolbar-wrapper::-webkit-scrollbar { height: 4px !important; }
+  :root .md-editor-toolbar-wrapper::-webkit-scrollbar-thumb { border: 0; background: var(--border-color); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root .md-editor *, :root .md-editor-modal-container * { scroll-behavior: auto; transition: none; }
+}

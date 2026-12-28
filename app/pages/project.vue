@@ -117,8 +117,8 @@ useHead(() => ({
   padding-top: @header-height;
 
   .container {
-    padding-top: @space-5xl;
-    padding-bottom: @space-5xl;
+    padding-top: var(--layout-page-padding);
+    padding-bottom: var(--layout-page-padding);
   }
 }
 
@@ -141,7 +141,8 @@ useHead(() => ({
 
   h2 {
     margin: 0;
-    font-size: 32px;
+    font-size: var(--font-card-title);
+    line-height: var(--line-height-heading);
     letter-spacing: 0.01em;
     color: var(--text-color);
   }
@@ -158,22 +159,22 @@ useHead(() => ({
     color: var(--tertiary-color);
     border: 1px solid var(--border-color);
     border-radius: @radius-pill;
-    padding: 5px @space-md;
-    background: color-mix(in srgb, var(--card-color) 74%, #f5f8fd);
+    padding: var(--space-1) var(--space-3);
+    background: var(--surface-color);
   }
 }
 
 .project-summary {
   margin: @space-2xl 0 0;
-  font-size: @font-size-lg;
+  font-size: var(--font-body);
   color: var(--secondary-color);
   line-height: 1.8;
 }
 
 .project-description {
   margin: @space-lg 0 0;
-  font-size: @font-size-sm;
-  line-height: 1.9;
+  font-size: var(--font-body);
+  line-height: var(--line-height-body);
   color: var(--text-color);
 }
 
@@ -188,7 +189,7 @@ useHead(() => ({
   padding: @space-lg @space-xl;
   border-radius: 10px;
   border: 1px solid var(--border-color);
-  background: color-mix(in srgb, var(--card-color) 72%, #f6f9ff);
+  background: var(--surface-color);
   line-height: 1.75;
   font-size: @font-size-sm;
   color: var(--secondary-color);
@@ -223,9 +224,6 @@ useHead(() => ({
     flex-direction: column;
     align-items: flex-start;
 
-    h2 {
-      font-size: @font-size-xxl;
-    }
   }
 
   .project-highlights {

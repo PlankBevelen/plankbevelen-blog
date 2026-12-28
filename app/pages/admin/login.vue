@@ -229,8 +229,8 @@ onMounted(() => {
 
 .login-brand__name {
   margin: 0;
-  font-size: clamp(26px, 4.5vw, 32px);
-  line-height: 1.15;
+  font-size: var(--font-page-title);
+  line-height: var(--line-height-heading);
   letter-spacing: 0.02em;
   color: var(--text-color);
   font-weight: 700;
@@ -290,8 +290,8 @@ onMounted(() => {
   height: 42px;
   border: none;
   border-radius: @large-border-radius;
-  font-size: 15px;
-  color: #fff;
+  font-size: var(--font-body);
+  color: var(--on-primary-color);
   background: var(--primary-color);
   cursor: pointer;
   transition: background @transition-fast ease;

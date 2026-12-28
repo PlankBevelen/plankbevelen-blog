@@ -18,15 +18,15 @@
 @max-content-width-xxxl: 1160px;     // 流式宽度上限
 @max-content-width-fluid: clamp(@max-content-width-md, calc(39vw + 480px), @max-content-width-xxxl);
 
-@base-font-size: 16px;
-@base-title-size: 20px;
-@font-size-2xs: 11px;
-@font-size-xs: 12px;
-@font-size-sm: 14px;
+@base-font-size: var(--font-body);
+@base-title-size: var(--font-card-title);
+@font-size-2xs: var(--font-caption);
+@font-size-xs: var(--font-caption);
+@font-size-sm: var(--font-ui);
 @font-size-md: @base-font-size;
-@font-size-lg: 18px;
-@font-size-xl: 20px;
-@font-size-xxl: 28px;
+@font-size-lg: var(--font-lead);
+@font-size-xl: var(--font-card-title);
+@font-size-xxl: var(--font-page-title);
 
 @small-border-radius: 6px;
 @base-border-radius: 8px;
@@ -36,8 +36,8 @@
 @radius-pill: 9999px;
 @radius-xl: 24px;
 
-@font-size-2xl: 24px;
-@font-size-3xl: 30px;
+@font-size-2xl: var(--font-section-title);
+@font-size-3xl: var(--font-page-title);
 
 @transition-fast: 0.2s;
 @transition-base: 0.3s;
@@ -57,11 +57,11 @@
 
 // 间距 scale（gap / padding / margin 统一）
 @space-2xs: 4px;
-@space-xs: 6px;
+@space-xs: 8px;
 @space-base: 8px;
-@space-md: 10px;
+@space-md: 12px;
 @space-lg: 12px;
-@space-xl: 14px;
+@space-xl: 16px;
 @space-2xl: 16px;
 @space-3xl: 20px;
 @space-4xl: 24px;

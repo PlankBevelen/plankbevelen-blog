@@ -22,7 +22,7 @@ function findIconfontSprite() {
 }
 
 function normalizeIconfontColors() {
-  const store = window as Window & Record<string, unknown>
+  const store = window as Window & { [SPRITE_STRING_KEY]?: string }
   const svgString = store[SPRITE_STRING_KEY]
   if (typeof svgString === 'string') {
     store[SPRITE_STRING_KEY] = rewriteFillsInMarkup(svgString)

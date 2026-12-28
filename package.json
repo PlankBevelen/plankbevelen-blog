@@ -15,6 +15,7 @@
     "serve": "vite",
     "start": "node --max-old-space-size=768 .output/server/index.mjs",
     "test": "vitest run",
+    "typecheck": "vue-tsc --build --noEmit",
     "version:check": "node scripts/check-version.mjs",
     "security:test": "vitest run",
     "articles:render": "npx tsx server/scripts/renderArticles.ts"
@@ -62,6 +63,7 @@
   "devDependencies": {
     "@element-plus/nuxt": "^1.1.4",
     "@types/jsonwebtoken": "^9.0.10",
+    "@types/markdown-it": "^13.0.9",
     "@types/sanitize-html": "^2.16.1",
     "autoprefixer": "^10.4.22",
     "postcss": "^8.4.49",

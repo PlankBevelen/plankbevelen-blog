@@ -1,6 +1,7 @@
 <!-- 推荐网站链接 -->
 <template>
-  <BaseCard type="record-link">
+  <!-- 暂时隐藏推荐网站卡片，保留内容便于恢复。 -->
+  <BaseCard v-if="false" type="record-link">
     <template #header>
       {{ $t('recordLink.title') }}
     </template>
@@ -46,7 +47,7 @@ const recordLink = ref([
             border-radius: @small-border-radius;
             padding: @space-xs @space-base;
             .title {
-                color: var(--primary-color);
+                color: var(--text-color);
                 font-size: @font-size-sm;
             }
             .target {

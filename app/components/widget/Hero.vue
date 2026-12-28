@@ -44,7 +44,7 @@ const heroTitleFontSize = computed(() => (
   overflow: hidden;
   /* background:
     radial-gradient(circle at 80% 0%, color-mix(in srgb, var(--primary-color) 24%, transparent), transparent 38%),
-    linear-gradient(180deg, color-mix(in srgb, var(--card-color) 92%, #f8fbff), var(--card-color));
+    linear-gradient(180deg, var(--surface-color), var(--card-color));
   border: 1px solid color-mix(in srgb, var(--primary-color) 32%, var(--border-color)); */
 }
 
@@ -73,14 +73,14 @@ const heroTitleFontSize = computed(() => (
 
 .hero-title {
   margin: @space-xl 0 0;
-  line-height: 1.08;
-  font-size: clamp(40px, 6vw, 84px);
+  line-height: var(--line-height-heading);
+  font-size: var(--font-display);
   color: var(--text-color);
   letter-spacing: 0.02em;
 }
 
 .hero-desc {
-  margin-top: 18px;
+  margin-top: var(--space-4);
   font-size: @base-font-size;
   line-height: 1.8;
   color: var(--secondary-color);
@@ -89,7 +89,7 @@ const heroTitleFontSize = computed(() => (
 .hero-stack {
   margin-top: @space-lg;
   font-size: @font-size-lg;
-  color: color-mix(in srgb, var(--text-color) 80%, #8197af);
+  color: var(--secondary-color);
 }
 
 .hero-actions {
@@ -100,7 +100,7 @@ const heroTitleFontSize = computed(() => (
 }
 
 .hero-btn {
-  height: 42px;
+  min-height: var(--control-height);
   min-width: 130px;
   display: inline-flex;
   align-items: center;
@@ -108,12 +108,12 @@ const heroTitleFontSize = computed(() => (
   padding: 0 @space-3xl;
   border-radius: @large-border-radius;
   text-decoration: none;
-  font-size: 15px;
+  font-size: var(--font-body);
   transition: all @transition-fast ease;
 }
 
 .hero-btn--primary {
-  color: #fff;
+  color: var(--on-primary-color);
   background: var(--primary-color);
 
   &:hover {
@@ -124,7 +124,7 @@ const heroTitleFontSize = computed(() => (
 .hero-btn--ghost {
   color: var(--text-color);
   border: 1px solid var(--border-color);
-  background: color-mix(in srgb, var(--card-color) 70%, #f4f8ff);
+  background: var(--surface-color);
 
   &:hover {
     border-color: var(--primary-color);

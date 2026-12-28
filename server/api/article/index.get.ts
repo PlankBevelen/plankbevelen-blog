@@ -3,6 +3,7 @@ import { pinnedRankStage, sortPinnedFirst } from '../../utils/article-pin'
 import { getDb, getCollections } from '../../utils/mongo'
 import { clampPage, clampPageSize, toArticleListItem } from '../../modules/article/payload'
 import { truncateHtml } from '../../utils/markdown'
+import { articleSearchFilter } from '../../modules/article/query'
 
 const notDeleted = { $or: [{ deletedAt: { $exists: false } }, { deletedAt: null }] }
 
@@ -12,6 +13,7 @@ export default defineEventHandler(async (event) => {
     const pageNum = clampPage(q.page)
     const pageSize = clampPageSize(q.limit)
     const keyword = String(q.q || '').trim()
+    const category = String(q.category || '').trim()
     const sort = String(q.sort || 'created').toLowerCase()
     const offset = (pageNum - 1) * pageSize
 
@@ -31,14 +33,7 @@ export default defineEventHandler(async (event) => {
       { $unwind: { path: '$category', preserveNullAndEmptyArrays: true } }
     ]
 
-    if (keyword) {
-      const rx = new RegExp(keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')
-      pipeline.push({
-        $match: {
-          $or: [{ title: rx }, { tags: rx }, { 'category.name': rx }]
-        }
-      })
-    }
+    if (keyword || category) pipeline.push({ $match: articleSearchFilter(keyword, category) })
 
     const sortStage =
       sort === 'created'
@@ -77,7 +72,7 @@ export default defineEventHandler(async (event) => {
     const aggRes = await articles.aggregate(pipeline).toArray()
     const res0: any = aggRes?.[0] || { data: [], total: [] }
     const total = Number(res0?.total?.[0]?.value || 0)
-    const data = (res0?.data || []).map((row) => toArticleListItem({
+    const data = (res0?.data || []).map((row: Parameters<typeof toArticleListItem>[0]) => toArticleListItem({
       ...row,
       html: truncateHtml(String(row.html || '')),
     }))

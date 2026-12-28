@@ -24,7 +24,7 @@ const props = withDefaults(defineProps<{
 }
 
 .header {
-  margin-bottom: @space-xl;
+  margin-bottom: var(--space-6);
 }
 
 .kicker {
@@ -37,10 +37,10 @@ const props = withDefaults(defineProps<{
 }
 
 .title {
-  margin: @space-lg 0 0 0;
-  font-size: @font-size-xxl;
+  margin: 0;
+  font-size: var(--font-article-title);
   font-weight: 600;
   color: var(--text-color);
-  line-height: 1.2;
+  line-height: var(--line-height-heading);
 }
 </style>

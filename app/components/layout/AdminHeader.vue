@@ -208,10 +208,10 @@ const onCommand = async (cmd: string) => {
 }
 
 .header-icon {
-  font-size: 18px;
+  font-size: var(--font-lead);
 }
 
 :deep(.danger-item) {
-  color: var(--danger-color, #f56c6c);
+  color: var(--danger-color);
 }
 </style>

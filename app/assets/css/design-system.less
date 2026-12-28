@@ -1,0 +1,68 @@
+// Typography and rhythm shared by pages, controls and teleported overlays.
+:root:root {
+  --font-family-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-family-code: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --font-caption: 12px;
+  --font-ui: 14px;
+  --font-body: 15px;
+  --font-lead: 16px;
+  --font-card-title: 18px;
+  --font-section-title: 22px;
+  --font-page-title: 28px;
+  --font-display: 56px;
+  --font-reading: var(--font-body);
+  --font-reading-h1: 26px;
+  --font-reading-h2: 22px;
+  --font-reading-h3: 18px;
+  --font-reading-h4: 16px;
+  --font-article-title: 32px;
+  --font-article-card-title: 22px;
+  --font-source: 14px;
+  --line-height-source: 1.75;
+  --editor-content-padding: 28px;
+  --reading-column-gap: 48px;
+  --line-height-ui: 1.5;
+  --line-height-body: 1.75;
+  --line-height-reading: 1.75;
+  --line-height-heading: 1.25;
+  --space-unit: 4px;
+  --layout-gutter: 32px;
+  --layout-page-padding: 48px;
+  --layout-section-gap: 64px;
+  --layout-column-gap: 24px;
+  --card-padding: 24px;
+  --control-height: 40px;
+  --el-font-family: var(--font-family-ui);
+  --el-font-size-extra-small: var(--font-caption);
+  --el-font-size-small: var(--font-caption);
+  --el-font-size-base: var(--font-ui);
+  --el-font-size-medium: var(--font-body);
+  --el-font-size-large: var(--font-lead);
+  --el-font-size-extra-large: var(--font-card-title);
+  --el-component-size: var(--control-height);
+  --el-component-size-small: 32px;
+  --el-component-size-large: 48px;
+}
+each(range(0, 32), {
+  @distance: @value * 4px;
+  :root:root { --space-@{value}: @distance; }
+});
+@media (max-width: @screen-md) {
+  :root:root {
+    --font-page-title: 24px;
+    --font-display: 40px;
+    --font-reading-h1: 24px;
+    --font-reading-h2: 20px;
+    --font-reading-h3: 18px;
+    --font-article-title: 28px;
+    --font-article-card-title: 20px;
+    --editor-content-padding: 20px;
+    --reading-column-gap: 24px;
+    --layout-gutter: 20px;
+    --layout-page-padding: 32px;
+    --layout-section-gap: 48px;
+    --layout-column-gap: 16px;
+    --card-padding: 20px;
+    --control-height: 44px;
+  }
+}

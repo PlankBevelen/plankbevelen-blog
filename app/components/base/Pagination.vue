@@ -178,7 +178,7 @@ const emitPage = (nextPage: number) => {
   }
 
   &.active {
-    color: #fff;
+    color: var(--on-primary-color);
     border-color: var(--primary-color);
     background: var(--primary-color);
     cursor: default;

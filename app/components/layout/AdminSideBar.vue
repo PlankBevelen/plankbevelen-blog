@@ -124,7 +124,7 @@ const onLogout = async () => {
 
 .sidebar-icon {
   margin: 0 @space-base 0 0;
-  font-size: 16px;
+  font-size: var(--font-body);
   flex-shrink: 0;
 }
 
@@ -231,7 +231,7 @@ const onLogout = async () => {
     color: var(--tertiary-color);
 
     &:hover {
-      color: var(--danger-color, #f56c6c);
+      color: var(--danger-color);
       background-color: var(--shallow-hover-bg-color);
     }
   }
@@ -246,7 +246,7 @@ const onLogout = async () => {
     height: 36px;
 
     &:hover {
-      color: var(--danger-color, #f56c6c);
+      color: var(--danger-color);
       background-color: var(--shallow-hover-bg-color);
     }
   }

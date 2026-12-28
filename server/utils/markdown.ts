@@ -33,9 +33,32 @@ export const LIST_HTML_TEXT_LENGTH = 160
 
 const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'])
 
+export type MarkdownHeading = { id: string; level: number; title: string }
+
+/** Input is sanitized HTML. Decode entities after removing tags, preserving literal underscores. */
+export function htmlText(html: string): string {
+  return html.replace(/<\/(?:p|div|h[1-6]|li|blockquote)>|<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '')
+    .replace(/&(?:#x[\da-f]+|#\d+|[a-z][\da-z]*);/gi, entity => markdown.utils.unescapeAll(entity))
+    .replace(/\s+/g, ' ').trim()
+}
+
+export function renderMarkdownWithToc(source: string): { html: string; toc: MarkdownHeading[] } {
+  const toc: MarkdownHeading[] = []
+  let headingIndex = 0
+  // Use the actual rendered headings, including Setext and embedded HTML headings.
+  const html = sanitizeHtmlText(markdown.render(String(source || '')))
+    .replace(/<h([1-6])(?:\s[^>]*)?>([\s\S]*?)<\/h\1>/g, (_heading, level: string, body: string) => {
+      const id = `article-heading-${++headingIndex}`
+      const title = htmlText(body)
+      if (title && toc.length < 100) toc.push({ id, level: Number(level), title })
+      return `<h${level} id="${id}">${body}</h${level}>`
+    })
+  return { html, toc }
+}
+
 /** 把 Markdown 渲成可直接输出的 HTML。代码块保持纯文本，不加载高亮器。 */
 export function renderMarkdown(source: string): string {
-  return sanitizeHtmlText(markdown.render(String(source || '')))
+  return renderMarkdownWithToc(source).html
 }
 
 /** 从已经渲好的 HTML 保留前若干可见字符，并补上未闭合的标签。空白不计入字数。 */
@@ -74,17 +97,16 @@ export function truncateHtml(html: string, limit = LIST_HTML_TEXT_LENGTH): strin
       index = textEnd
       continue
     }
-    const room = textLimit - used
-    if (text.length <= room) {
-      out += text
-      used += text.length
-      index = textEnd
-      continue
+    // Entities and Unicode code points must remain whole at the cut boundary.
+    for (const character of text.match(/&(?:#x[\da-f]+|#\d+|[a-z][\da-z]*);|[\s\S]/giu) || []) {
+      if (used >= textLimit) break
+      out += character
+      if (htmlText(character)) used++
     }
-    out += text.slice(0, room)
-    used = textLimit
-    break
+    index = textEnd
   }
   while (stack.length) out += `</${stack.pop()}>`
-  return out
+  // Cached articles may predate the current image policy; normalize only the
+  // short list fragment, rather than parsing the full article on every listing.
+  return sanitizeHtmlText(out).replace(/(<h[1-6]) id="article-heading-\d+"/g, '$1')
 }

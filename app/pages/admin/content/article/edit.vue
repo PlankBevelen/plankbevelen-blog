@@ -293,7 +293,7 @@ onMounted(() => {
 
 .editor-layout {
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-columns: 260px minmax(0, 1fr);
   gap: @space-2xl;
   min-height: calc(100vh - 180px);
 }

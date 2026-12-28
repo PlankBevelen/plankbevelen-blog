@@ -45,7 +45,7 @@ defineProps({
   .card-header {
     font-size: @font-size-sm;
     font-weight: bold;
-    padding: @space-2xl @space-4xl;
+    padding: var(--space-4) var(--card-padding);
     border-bottom: 1px solid var(--border-color);
     flex-shrink: 0;
   }
@@ -53,13 +53,13 @@ defineProps({
   .card-content {
     position: relative;
     z-index: @z-raised;
-    padding: @space-2xl @space-4xl;
+    padding: var(--card-padding);
     flex: 1;
   }
 
   &:not(.flat):hover {
     transform: translateY(-3px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.125);
+    box-shadow: 0 4px 8px var(--shadow-color);
   }
 
   &.flat {

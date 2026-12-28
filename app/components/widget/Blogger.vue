@@ -4,6 +4,10 @@
       <img
         src="/img/avatar.webp?v=20260822"
         alt="avatar"
+        loading="lazy"
+        decoding="async"
+        width="200"
+        height="200"
         class="h-full w-full object-cover"  
       />
     </div>
@@ -18,7 +22,7 @@
       <BaseIcon name="map-pin" />
       <span>{{ $t('blogger.location') }}</span>
     </div>
-    <div class="mb-3 flex items-center justify-between max-w-[75%] mx-auto text-[18px] leading-none text-text py-1 px-4">
+    <div class="mb-3 flex items-center justify-between max-w-[75%] mx-auto text-lg leading-none text-text py-1 px-4">
       <button
         v-for="link in links"
         :key="link.icon"
@@ -126,7 +130,7 @@ onMounted(async () => {
 }
 .blogger-stat-value {
   margin-top: 4px;
-  font-size: 20px;
+  font-size: var(--font-card-title);
   color: var(--text-color);
 }
 </style>

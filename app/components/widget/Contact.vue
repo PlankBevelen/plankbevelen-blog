@@ -56,7 +56,7 @@ const contactList = [
 }
 
 .icon-wrap {
-  font-size: 22px;
+  font-size: var(--font-section-title);
 }
 
 .meta {

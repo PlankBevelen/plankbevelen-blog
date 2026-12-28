@@ -117,6 +117,8 @@
           <div class="avatar-field">
             <img
               class="avatar-preview"
+              loading="lazy"
+              decoding="async"
               :src="avatarPreviewSrc"
               alt=""
               width="56"
@@ -321,8 +323,8 @@ const onSubmit = async () => {
   padding-top: @header-height;
 
   .container {
-    padding-top: @space-5xl;
-    padding-bottom: @space-5xl;
+    padding-top: var(--layout-page-padding);
+    padding-bottom: var(--layout-page-padding);
   }
 }
 
@@ -427,6 +429,7 @@ const onSubmit = async () => {
 
   .myself-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: @space-lg;
   }
 }
@@ -449,10 +452,18 @@ const onSubmit = async () => {
 }
 
 @media (max-width: @screen-md) {
+  .myself {
+    flex-direction: column;
+  }
+
   .friends-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: @space-base;
+    gap: var(--layout-column-gap);
   }
+}
+
+@media (max-width: @screen-sm) {
+  .friends-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .friend-card {

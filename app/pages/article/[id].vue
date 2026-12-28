@@ -1,16 +1,11 @@
 <template>
   <div class="article-detail">
     <div class="container">
-      <LayoutTwoColumn :loading="pending" type="rightbigger" :sticky-left="false">
-        <template #left>
-          <WidgetBlogger
-            :articleCount="stats?.articles || 0"
-            :categoryCount="stats?.categories || 0"
-            :tagCount="stats?.tags || 0"
-          />
+      <div class="article-layout">
+        <aside class="article-sidebar">
           <ArticleToc :items="article?.toc || []" />
-        </template>
-        <template #right>
+        </aside>
+        <div class="article-main">
           <BaseCard class="detailCard" tag="article">
             <h1 class="title">
               <span v-if="article?.pinned" class="pin-mark">{{ $t('pages.article.pinned') }}</span>
@@ -33,7 +28,7 @@
             <div class="prev-next">
               <div class="item prev" v-if="article?.prev">
                 <NuxtLink
-                  :to="{ path: '/article/' + article.prev.id }"
+                  :to="localePath('/article/' + article.prev.id)"
                   class="link"
                   >{{ $t("pages.article.articleDetail.prev") }}：{{
                     article.prev.title
@@ -42,7 +37,7 @@
               </div>
               <div class="item next" v-if="article?.next">
                 <NuxtLink
-                  :to="{ path: '/article/' + article.next.id }"
+                  :to="localePath('/article/' + article.next.id)"
                   class="link"
                   >{{ $t("pages.article.articleDetail.next") }}：{{
                     article.next.title
@@ -51,43 +46,59 @@
               </div>
             </div>
           </BaseCard>
-        </template>
-      </LayoutTwoColumn>
+          <footer class="article-author">
+            <NuxtLink :to="localePath('/about')" class="author-avatar" aria-label="plankbevelen">
+              <img src="/img/avatar.webp?v=20260822" alt="" width="56" height="56" loading="lazy" decoding="async" />
+            </NuxtLink>
+            <div><NuxtLink :to="localePath('/about')">plankbevelen</NuxtLink><p>{{ $t('blogger.profession') }}</p></div>
+          </footer>
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, watch } from "vue";
-import { useRoute } from "vue-router";
-import { useAsyncData, navigateTo, createError } from "nuxt/app";
+import { useRoute } from "#imports";
+import { useAsyncData, navigateTo, createError, showError } from "nuxt/app";
 import { formatDateTime } from "@/utils/format";
-import { articleDataKey, prefetchArticle, readArticleCache } from "@/utils/article-payload";
+import { articleDataKey, loadArticle, prefetchArticle, readArticleCache } from "@/utils/article-payload";
+import { toApiError } from "@/utils/api-error";
 import { useArticleSeo } from "@/composables/useSeo";
-import { useSidebarData } from "@/composables/useSidebarData";
 
 const { t } = useI18n();
 const route = useRoute();
+const localePath = useLocalePath();
 
-const id = computed(() => String(route.params.id || ""));
+// Keep this page's request key stable while the next page is mounting.
+definePageMeta({ key: route => route.path });
+const articleId = String(route.params.id || "");
+const id = computed(() => articleId);
 if (!id.value) {
-  await navigateTo("/article", { replace: true });
+  await navigateTo(localePath('/article'), { replace: true });
 }
 
-const { data: detailData, pending } = await useAsyncData(
+const { data: detailData, error } = await useAsyncData(
   () => articleDataKey(id.value),
   async () => {
     const rid = id.value;
     if (!rid) {
       throw createError({ statusCode: 400, statusMessage: "Bad Request", message: "参数错误" });
     }
-    return await prefetchArticle(rid);
+    try {
+      return await loadArticle(rid);
+    } catch (error) {
+      const failure = toApiError(error);
+      throw createError({ statusCode: failure.status, message: failure.message });
+    }
   },
   {
-    watch: [id],
     getCachedData: (key) => readArticleCache(key),
   },
 );
+if (error.value) throw createError(error.value);
+watch(error, failure => { if (failure) showError(failure); });
 
 const article = computed(() => detailData.value || null);
 const timeText = computed(() =>
@@ -106,9 +117,6 @@ if (import.meta.client) {
   }, { immediate: true })
 }
 
-const { data: homeData } = await useSidebarData();
-
-const stats = computed(() => homeData.value?.stats || null);
 const articleCategory = computed(() => article.value?.category || "");
 
 useArticleSeo({
@@ -127,13 +135,26 @@ useArticleSeo({
   min-height: 100vh;
   padding-top: @header-height;
   .container {
-    padding-top: @space-5xl;
-    padding-bottom: @space-5xl;
+    padding-top: var(--layout-page-padding);
+    padding-bottom: var(--layout-page-padding);
   }
+}
+.article-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--reading-column-gap); align-items: stretch; }
+.article-sidebar, .article-main { min-width: 0; }
+.article-author { display: flex; align-items: center; gap: 16px; margin: 24px; padding-top: 24px; border-top: 1px solid var(--border-color); font-size: var(--font-ui); }
+.article-author a { color: var(--text-color); text-decoration: none; font-weight: 600; }
+.article-author p { margin: 4px 0 0; color: var(--secondary-color); font-size: var(--font-caption); }
+.author-avatar img { display: block; width: 56px; height: 56px; border-radius: 50%; }
+:deep(.markdown-body :is(h1,h2,h3,h4,h5,h6)) { scroll-margin-top: calc(var(--layout-sticky-top) + 16px); }
+@media (max-width: @screen-lg) {
+  .article-layout { display: block; }
+  .article-sidebar { position: sticky; top: calc(@header-height + 8px); z-index: 20; margin-bottom: 24px; }
+  .article-author { margin-inline: 0; }
+  :deep(.markdown-body :is(h1,h2,h3,h4,h5,h6)) { scroll-margin-top: calc(var(--layout-sticky-top) + 56px); }
 }
 .detailCard {
   :deep(.card-content) {
-    padding: @space-5xl @space-5xl @space-3xl @space-5xl;
+    padding: var(--card-padding);
   }
 }
 .title {
@@ -189,10 +210,15 @@ useArticleSeo({
   margin-top: @space-5xl;
   padding-top: @space-3xl;
   border-top: 1px solid var(--border-color);
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
   width: 100%;
   justify-content: space-between;
   .item {
+    min-width: 0;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
     font-size: @font-size-sm;
     color: var(--secondary-color);
     .link {
@@ -201,8 +227,11 @@ useArticleSeo({
       transition: color @transition-base;
       &:hover {
         color: var(--primary-color);
+        text-decoration: underline;
+        text-underline-offset: 3px;
       }
     }
   }
 }
+@media (max-width: @screen-md) { .prev-next { grid-template-columns: 1fr; } }
 </style>

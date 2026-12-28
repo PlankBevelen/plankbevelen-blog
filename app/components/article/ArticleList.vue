@@ -1,7 +1,7 @@
 <template>
   <div class="article-list">
     <div class="list" v-if="pending">
-      <BaseCard v-for="i in 5" :key="i">
+      <BaseCard v-for="i in 5" :key="i" class="article-skeleton">
         <el-skeleton animated>
           <template #template>
             <el-skeleton-item variant="h1" style="width: 60%; margin-bottom: 12px" />
@@ -68,13 +68,15 @@ const emit = defineEmits<{
   height: 100%;
   display: flex;
   flex-direction: column;
-  gap: @space-5xl;
+  gap: var(--space-8);
 }
 .list {
   display: flex;
   flex-direction: column;
-  gap: @space-3xl;
+  gap: 0;
 }
+.article-skeleton { border: 0; border-bottom: 1px solid var(--border-color); border-radius: 0; box-shadow: none; }
+.article-skeleton :deep(.card-content) { padding: var(--space-8) 0; }
 .empty {
   margin: 0;
   color: var(--secondary-color);

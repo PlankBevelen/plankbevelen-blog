@@ -97,7 +97,7 @@ const goTimeline = () => {
   padding: @space-lg @space-xl;
   border-radius: @large-border-radius;
   border: 1px solid var(--border-color);
-  background: color-mix(in srgb, var(--card-color) 82%, #f6fbff);
+  background: var(--surface-color);
 
   .year {
     margin: 0;

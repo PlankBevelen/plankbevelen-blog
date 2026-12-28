@@ -62,7 +62,7 @@ const { showSkeleton } = useMinSkeleton(toRef(props, 'loading'))
 }
 .content {
   display: grid;
-  grid-gap: @space-3xl;
+  gap: var(--layout-column-gap);
   width: 100%;
   align-items: start;
   &.leftbigger {
@@ -79,7 +79,7 @@ const { showSkeleton } = useMinSkeleton(toRef(props, 'loading'))
 .right {
   display: flex;
   flex-direction: column;
-  gap: @space-base;
+  gap: var(--space-4);
   min-width: 0;
 }
 
@@ -117,7 +117,7 @@ const { showSkeleton } = useMinSkeleton(toRef(props, 'loading'))
 .slot-wrapper {
   display: flex;
   flex-direction: column;
-  gap: @space-base;
+  gap: var(--space-4);
 }
 .col-skeleton {
   display: flex;

@@ -28,6 +28,7 @@
     "dark": "Dark"
   },
   "common": {
+    "loading": "Loading",
     "close": "Close"
   },
   "pagination": {
@@ -115,6 +116,8 @@
       }
     },
     "article": {
+
+      "filters": "Filters",
       "title": "Notes",
       "meta": {
         "description": "Browse all tech articles and coding tutorials on plankbevelen's blog",

@@ -41,6 +41,14 @@ describe('isSafeHttpUrl', () => {
 })
 
 describe('sanitizeHtmlText', () => {
+  it.each([sanitizeHtmlText, coreSanitizeHtmlText])('normalizes raw HTML images without losing dimensions or weakening sanitization', (sanitize) => {
+    const html = sanitize('<img src="/uploads/photo.webp" loading="eager" width="800" height="600" onerror="alert(1)">')
+    expect(html).toContain('loading="lazy"')
+    expect(html).toContain('decoding="async"')
+    expect(html).toContain('width="800"')
+    expect(html).toContain('height="600"')
+    expect(html).not.toContain('onerror')
+  })
   it('drops script tags and keeps paragraph text', () => {
     const html = sanitizeHtmlText('<script>alert(1)</script><p>hello</p>')
     expect(html.toLowerCase()).not.toContain('<script')
@@ -79,7 +87,11 @@ describe('renderMarkdown', () => {
   it('lazy-loads images and strips raw script html', () => {
     const html = renderMarkdown('![cover](https://cdn.example/a.png)\n\n<script>alert(1)</script>')
     expect(html).toContain('loading="lazy"')
+    expect(html).toContain('decoding="async"')
     expect(html.toLowerCase()).not.toContain('<script')
+  })
+  it('also lazy-loads embedded raw img tags in Markdown', () => {
+    expect(renderMarkdown('<img src="/uploads/a.webp">')).toContain('loading="lazy"')
   })
 })
 

@@ -48,19 +48,19 @@ withDefaults(
   justify-content: space-between;
   gap: @space-lg;
   min-height: 44px;
-  padding: 0 @space-2xl;
+  padding: var(--space-3) var(--card-padding);
   border-bottom: 1px solid var(--border-color);
 }
 
 .admin-panel__header-main {
   min-width: 0;
-  font-size: @font-size-sm;
+  font-size: var(--font-body);
   font-weight: 600;
   color: var(--text-color);
 }
 
 .admin-panel__title {
-  line-height: 1.4;
+  line-height: var(--line-height-ui);
 }
 
 .admin-panel__extra {
@@ -74,7 +74,7 @@ withDefaults(
   min-width: 0;
 
   &.padded {
-    padding: @space-2xl;
+    padding: var(--card-padding);
   }
 
   &.flush {

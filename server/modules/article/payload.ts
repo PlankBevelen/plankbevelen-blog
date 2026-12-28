@@ -34,12 +34,14 @@ export type ArticleDetail = ArticleListItem & {
 export function clampPage(page: unknown): number {
   const n = Number(page || 1)
   if (!Number.isFinite(n)) return 1
-  return Math.max(1, n)
+  return Math.min(Math.floor(Number.MAX_SAFE_INTEGER / 50), Math.max(1, Math.floor(n)))
 }
 
 /** 列表每页条数。缺省 10，上限 50，下限 1。`0` 视为缺省。 */
 export function clampPageSize(limit: unknown): number {
-  return Math.min(50, Math.max(1, Number(limit || 10) || 10))
+  const n = Number(limit || 10)
+  if (!Number.isFinite(n) || n === 0) return 10
+  return Math.min(50, Math.max(1, Math.floor(n)))
 }
 
 export function toArticleListItem(row: {

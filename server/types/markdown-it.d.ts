@@ -23,6 +23,7 @@ declare module 'markdown-it' {
   ) => string
 
   interface MarkdownIt {
+    utils: { unescapeAll(value: string): string }
     render(src: string): string
     parse(src: string, env: unknown): Token[]
     renderer: Renderer

@@ -217,7 +217,7 @@ const onSend = async () => {
   border: 1px solid var(--border-color);
   border-radius: 10px;
   padding: @space-xl;
-  background: color-mix(in srgb, var(--card-color) 86%, #f7fbff);
+  background: var(--surface-color);
   display: flex;
   flex-direction: column;
   gap: @space-lg;
@@ -237,13 +237,13 @@ const onSend = async () => {
   border-radius: 50%;
 
   &.online {
-    background: #16a34a;
-    box-shadow: 0 0 0 6px rgba(22, 163, 74, 0.16);
+    background: var(--success-color);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--success-color) 16%, transparent);
   }
 
   &.offline {
-    background: #ef4444;
-    box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.14);
+    background: var(--danger-color);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--danger-color) 14%, transparent);
   }
 }
 
@@ -310,7 +310,7 @@ const onSend = async () => {
   background:
     linear-gradient(to right, color-mix(in srgb, var(--primary-color) 8%, transparent) 1px, transparent 1px),
     linear-gradient(to bottom, color-mix(in srgb, var(--primary-color) 8%, transparent) 1px, transparent 1px),
-    color-mix(in srgb, var(--card-color) 90%, #f9fcff);
+    var(--surface-color);
   background-size: 26px 26px;
 }
 
@@ -323,7 +323,7 @@ const onSend = async () => {
 
     .bubble {
       background: var(--primary-color);
-      color: #fff;
+      color: var(--on-primary-color);
     }
   }
 
@@ -392,7 +392,7 @@ const onSend = async () => {
   border: none;
   border-radius: @base-border-radius;
   background: var(--primary-color);
-  color: #fff;
+  color: var(--on-primary-color);
   cursor: pointer;
   &:disabled {
     opacity: 0.45;

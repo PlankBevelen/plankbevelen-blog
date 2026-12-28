@@ -25,7 +25,7 @@ export type ArticleDoc = {
   html?: string
   excerpt?: string
   cover?: string | null
-  toc?: { level: number; title: string }[]
+  toc?: { id: string; level: number; title: string }[]
   rendererVersion?: number
   createdAt: Date
   updatedAt: Date

@@ -1,14 +1,11 @@
-import { renderMarkdown } from '../../utils/markdown'
+import { htmlText, renderMarkdownWithToc, type MarkdownHeading } from '../../utils/markdown'
 
 /** 渲染规则变更时加一。详情读到旧版本会按原文重算并写回。 */
-export const RENDERER_VERSION = 4
+export const RENDERER_VERSION = 6
 
 const EXCERPT_LENGTH = 160
 
-export type ArticleTocItem = {
-  level: number
-  title: string
-}
+export type ArticleTocItem = MarkdownHeading
 
 export type ArticleReading = {
   html: string
@@ -18,37 +15,8 @@ export type ArticleReading = {
   rendererVersion: number
 }
 
-function inlineText(raw: string): string {
-  return raw
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/`([^`]*)`/g, '$1')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/[*_~]+/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
-
-function isSkippableLine(line: string): boolean {
-  const text = line.trim()
-  if (!text) return false
-  if (text.startsWith('|')) return true
-  if (/^([-*_])\1{2,}$/.test(text)) return true
-  return false
-}
-
-function excerptOf(source: string): string {
-  const withoutFence = source.replace(/```[\s\S]*?```/g, ' ')
-  const lines = withoutFence.split('\n').flatMap((line) => {
-    if (isSkippableLine(line)) return []
-    return [
-      line
-        .replace(/^#{1,6}\s+/, '')
-        .replace(/^>\s?/, '')
-        .replace(/^\s*([-*+]|\d+\.)\s+/, '')
-    ]
-  })
-  const text = inlineText(lines.join(' '))
+function excerptOf(html: string): string {
+  const text = htmlText(html.replace(/<(pre|table)\b[^>]*>[\s\S]*?<\/\1>/gi, ' '))
   if (text.length <= EXCERPT_LENGTH) return text
   return text.slice(0, EXCERPT_LENGTH).trimEnd()
 }
@@ -61,32 +29,15 @@ function coverOf(source: string): string | null {
   return null
 }
 
-function tocOf(source: string): ArticleTocItem[] {
-  const items: ArticleTocItem[] = []
-  let inFence = false
-  for (const line of source.split('\n')) {
-    if (/^[ \t]*```/.test(line)) {
-      inFence = !inFence
-      continue
-    }
-    if (inFence) continue
-    const matched = line.match(/^(#{1,6})\s+(\S.*)$/)
-    if (!matched?.[1] || !matched[2]) continue
-    const title = inlineText(matched[2])
-    if (!title) continue
-    items.push({ level: matched[1].length, title })
-    if (items.length >= 100) break
-  }
-  return items
-}
 /** 由 Markdown 原文生成详情 HTML、摘要、封面和目录。列表需要短正文时再截这份 HTML。 */
 export function compileArticle(source: string): ArticleReading {
   const content = String(source || '')
+  const { html, toc } = renderMarkdownWithToc(content)
   return {
-    html: renderMarkdown(content),
-    excerpt: excerptOf(content),
+    html,
+    excerpt: excerptOf(html),
     cover: coverOf(content),
-    toc: tocOf(content),
+    toc,
     rendererVersion: RENDERER_VERSION,
   }
 }

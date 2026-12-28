@@ -5,9 +5,11 @@
       {{ $t('category.title') }}
     </template>
     <ul class="categoryList">
-      <li v-for="item in categoryList" :key="item.id" class="category-item" @click="onSelect(item)">
+      <li v-for="item in categoryList" :key="item.id">
+        <button type="button" class="category-item" :class="{ 'is-active': activeCategory === item.name }" :aria-pressed="activeCategory === item.name" @click="onSelect(item)">
           <span class="name">{{ item.name }}</span>
-          <span class="count">{{ item.count }}</span>       
+          <span class="count">{{ item.count }}</span>
+        </button>
       </li>
     </ul>
   </BaseCard>
@@ -21,6 +23,7 @@ import { ref, computed, onMounted } from 'vue'
 const emit = defineEmits(['select'])
 
 const props = defineProps({
+    activeCategory: { type: String, default: '' },
     categories: {
         type: Array as () => Category[],
         default: () => []
@@ -55,6 +58,13 @@ function onSelect(item: Category) {
     flex-direction: column;
     gap: @space-base;
     .category-item {
+        width: 100%;
+        min-height: 40px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-color);
+        text-align: start;
+        font-family: inherit;
         display: flex;
         align-items: center;
         justify-content: space-between;            
@@ -63,6 +73,8 @@ function onSelect(item: Category) {
         padding: @space-xs @space-base;
         cursor: pointer;
         &:hover { background-color: var(--shallow-hover-bg-color); }
+        &.is-active { background: var(--card-color); border-color: var(--border-color); }
+        &:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
         .name {
             font-size: @font-size-sm;
         }

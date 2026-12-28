@@ -3,6 +3,7 @@ import { isPinned, resolvePinFields, sortPinnedFirst } from '../../server/utils/
 import { compileArticle, readingIsCurrent, RENDERER_VERSION } from '../../server/modules/article/reading'
 import { truncateHtml } from '../../server/utils/markdown'
 import { clampPage, clampPageSize, toArticleListItem } from '../../server/modules/article/payload'
+import { articleSearchFilter } from '../../server/modules/article/query'
 
 const now = new Date('2026-11-25T00:00:00.000Z')
 const earlier = new Date('2026-01-01T00:00:00.000Z')
@@ -53,6 +54,9 @@ describe('clampPage', () => {
     ['abc', 1],
     [3, 3],
     ['8', 8],
+    ['1.5', 1],
+    [Infinity, 1],
+    [0.5, 1],
   ])('clampPage(%j) is %s', (input, expected) => {
     expect(clampPage(input)).toBe(expected)
   })
@@ -70,6 +74,10 @@ describe('clampPageSize', () => {
     [50, 50],
     [99999, 50],
     ['20', 20],
+    ['2.5', 2],
+    [0.5, 1],
+    [Infinity, 10],
+    [-Infinity, 10],
   ])('clampPageSize(%j) is %s', (input, expected) => {
     expect(clampPageSize(input)).toBe(expected)
   })
@@ -118,7 +126,7 @@ describe('compileArticle', () => {
     expect(reading.excerpt).toContain('结尾')
     expect(reading.excerpt).not.toContain('secret')
     expect(reading.excerpt).not.toContain('not a heading')
-    expect(reading.toc).toEqual([{ level: 1, title: '真正的标题' }])
+    expect(reading.toc).toEqual([{ id: 'article-heading-1', level: 1, title: '真正的标题' }])
   })
 
   it('strips script from the rendered html', () => {
@@ -140,7 +148,7 @@ describe('compileArticle', () => {
 
   it('skips a heading whose text disappears after inline cleanup', () => {
     const reading = compileArticle('## ![](https://cdn.example/a.png)\n### **目录**')
-    expect(reading.toc).toEqual([{ level: 3, title: '目录' }])
+    expect(reading.toc).toEqual([{ id: 'article-heading-2', level: 3, title: '目录' }])
   })
 
   it('caps the toc at 100 entries', () => {
@@ -183,11 +191,51 @@ describe('compileArticle', () => {
 })
 
 describe('readingIsCurrent', () => {
+  it('invalidates pre-anchor cached articles', () => {
+    expect(readingIsCurrent({ html: '<h2>Old</h2>', rendererVersion: 5 })).toBe(false)
+  })
+  it('applies lazy loading to list previews even when their cached source HTML is old', () => {
+    const preview = truncateHtml('<p>old cached article</p><img src="/uploads/old.webp" loading="eager">')
+    expect(preview).toContain('loading="lazy"')
+    expect(preview).toContain('decoding="async"')
+  })
+  it('invalidates cached HTML from before the raw-image loading policy', () => {
+    expect(readingIsCurrent({ html: '<img src="/uploads/old.webp">', rendererVersion: 4 })).toBe(false)
+  })
   it('requires a string html field and the current renderer version', () => {
     expect(readingIsCurrent(null)).toBe(false)
     expect(readingIsCurrent({ html: '<p></p>' })).toBe(false)
     expect(readingIsCurrent({ html: '<p></p>', rendererVersion: 0 })).toBe(false)
     expect(readingIsCurrent({ html: null, rendererVersion: RENDERER_VERSION })).toBe(false)
     expect(readingIsCurrent({ html: '<p></p>', rendererVersion: RENDERER_VERSION })).toBe(true)
+  })
+})
+
+describe('article navigation and filtering regressions', () => {
+  it('gives duplicate and formatted headings distinct IDs matching the rendered HTML', () => {
+    const reading = compileArticle('# A &amp; B\n\n## Hello_world\n\n## Hello_world\n\nSetext\n------\n\n~~~js\n# hidden\n~~~')
+    expect(reading.toc.map(item => item.title)).toEqual(['A & B', 'Hello_world', 'Hello_world', 'Setext'])
+    expect(new Set(reading.toc.map(item => item.id)).size).toBe(4)
+    for (const item of reading.toc) expect(reading.html).toContain(`id="${item.id}"`)
+    expect(reading.excerpt).not.toContain('hidden')
+  })
+  it('preserves inline text, strips unsafe markup, and replaces author-supplied heading IDs', () => {
+    const reading = compileArticle('<h2 id="unsafe-id">a<strong>b</strong>c &amp; d</h2>')
+    expect(reading.toc).toEqual([{ id: 'article-heading-1', level: 2, title: 'abc & d' }])
+    expect(reading.html).not.toContain('unsafe-id')
+    expect(reading.html).not.toContain('onclick')
+  })
+  it('does not break HTML entities or Unicode characters at a list cut', () => {
+    expect(truncateHtml('<p>&amp;&amp;&amp;tail</p>', 2)).toBe('<p>&amp;&amp;</p>')
+    expect(truncateHtml('<p>😀😀tail</p>', 1)).toBe('<p>😀</p>')
+    expect(truncateHtml('<p>a b c tail</p>', 3)).toBe('<p>a b c</p>')
+  })
+  it('keeps exact category selection separate from keyword matches', () => {
+    expect(articleSearchFilter('', 'Vue')).toEqual({ 'category.name': 'Vue' })
+    const filter = articleSearchFilter('a+b', 'Vue')
+    expect(filter['category.name']).toBe('Vue')
+    expect(filter.$or?.[0]?.title?.test('a+b')).toBe(true)
+    expect(filter.$or?.[0]?.title?.test('aaab')).toBe(false)
+    expect(articleSearchFilter('', '')).toEqual({})
   })
 })

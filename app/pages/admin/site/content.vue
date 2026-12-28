@@ -652,8 +652,8 @@ onMounted(() => {
 
 .editor-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: @space-3xl;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
 }
 
 .inline-grid {
@@ -663,7 +663,7 @@ onMounted(() => {
 }
 
 .content-editor {
-  height: 420px;
+  height: 520px;
 }
 
 @media (max-width: @screen-admin-narrow) {

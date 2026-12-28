@@ -39,24 +39,20 @@ q:before, q:after {
   box-sizing: border-box;
 }
 html {
-    font-size: 24px;
-    @media screen and (min-width: @screen-md) and (max-width: @screen-lg) {
-        font-size: 20px;
-    }
-    @media screen and (max-width: @screen-md) {
-        font-size: clamp(16.8px, 5.333333333333334vw, 24px);
-    }
+    // Default browser 16px * 150% = the 24px used by postcss-pxtorem.
+    // Relative sizing also respects the reader's preferred browser font size.
+    font-size: 150%;
 }
 body {
     color: var(--text-color);
     background-color: var(--bg-color);
-    font-size: @base-font-size;
-    line-height: normal;
-    font-family: 'ZTGJHeiTi', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Microsoft YaHei', sans-serif;
+    font-size: var(--font-body);
+    line-height: var(--line-height-body);
+    font-family: var(--font-family-ui);
 }
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 }
 :root[theme="dark"] {
   color-scheme: dark;
