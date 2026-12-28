@@ -33,6 +33,7 @@ describe('article failure states', () => {
   it.each([404, 503])('surfaces HTTP %s from async article loading instead of rendering an empty article', async status => {
     vi.stubGlobal('useI18n', () => ({ t: (key: string) => key }))
     vi.stubGlobal('useLocalePath', () => (path: string) => path)
+    vi.stubGlobal('definePageMeta', vi.fn())
     const failure = Object.assign(new Error('Article failed'), { statusCode: status })
     const createError = (error: object) => Object.assign(new Error(), error)
     const component = loadVue(new URL('../../app/pages/article/[id].vue', import.meta.url), {
